@@ -1,0 +1,14 @@
+# Finales de línea fijos, sin depender de la configuración de git de cada portátil:
+# los scripts de Linux SIEMPRE con LF (con CRLF bash falla: "$'\r': command not found").
+* text=auto
+*.sh   text eol=lf
+*.py   text eol=lf
+*.md   text eol=lf
+*.csv  text eol=lf
+*.json text eol=lf
+*.txt  text eol=lf
+*.ps1  text eol=crlf
+*.pdf  binary
+.gitattributes text eol=lf
+.gitignore     text eol=lf
+*.svg  text eol=lf

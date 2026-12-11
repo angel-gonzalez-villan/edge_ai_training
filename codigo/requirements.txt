@@ -1,0 +1,7 @@
+# Dependencias del curso (se instalan DENTRO del entorno virtual, en la estación ZGX Nano).
+# PyTorch NO está aquí: se instala aparte con el índice de CUDA 13 para ARM64 (ver Módulo 1).
+transformers>=4.56
+accelerate>=1.0
+huggingface_hub[cli]>=0.34
+openai>=1.40
+requests>=2.31

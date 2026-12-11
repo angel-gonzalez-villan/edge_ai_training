@@ -1,0 +1,9 @@
+{
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "messages": [
+    {"role": "system", "content": "Eres un asistente para profesorado. Responde en español y de forma breve."},
+    {"role": "user", "content": "Dame tres ideas para introducir la IA en una clase de Tecnología."}
+  ],
+  "max_tokens": 200,
+  "temperature": 0.7
+}

@@ -1,0 +1,17 @@
+# Entornos virtuales y cachés de Python
+.venv/
+.venv-*/
+venv/
+__pycache__/
+*.pyc
+
+# Resultados generados por los ejercicios
+results.csv
+
+# Los PDF del material no se publican en el repositorio (solo Markdown)
+*.pdf
+
+# Ficheros del sistema
+.DS_Store
+Thumbs.db
+desktop.ini
