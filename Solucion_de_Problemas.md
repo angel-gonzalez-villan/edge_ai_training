@@ -13,7 +13,7 @@
 | `ssh: connect to host ... port 22: Connection timed out` | IP incorrecta, estación apagada o red que aísla los equipos | Comprueba la IP de la estación; `ping <IP>`; prueba desde el portátil de un compañero. Si nadie llega, avisa (Plan B: red alternativa) |
 | `Connection refused` | El servicio SSH no está activo en la estación | Avisa al formador (`sudo systemctl enable --now ssh`) |
 | `WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!` | Esa IP perteneció antes a otro equipo | `ssh-keygen -R <IP>` y vuelve a conectar |
-| `Permission denied (publickey,password)` | Usuario o contraseña incorrectos | Entra con **tu** usuario (el que creaste en el módulo 1); `formacion` solo para crear usuarios. Revisa mayúsculas y la distribución del teclado |
+| `Permission denied (publickey,password)` | Usuario o contraseña incorrectos | Entra con **tu** usuario (el que creaste en el módulo 1); la cuenta de administración solo sirve para crear usuarios. Revisa mayúsculas y la distribución del teclado |
 | `'ssh' no se reconoce como nombre de un cmdlet` | Falta el cliente OpenSSH en Windows | *Configuración → Aplicaciones → Características opcionales → Cliente OpenSSH* |
 | `ssh-copy-id: no se reconoce` | No existe en Windows | Usa la línea con `type ... \| ssh ...` del Módulo 1 |
 | VS Code: *"Could not establish connection"* | Igual que los fallos de SSH | Prueba primero `ssh` en PowerShell; si funciona ahí, `F1` → *Remote-SSH: Kill VS Code Server on Host* y reintenta |
@@ -53,7 +53,7 @@ cd trabajo/modulo2 && python ex2_1_transformers.py
 | `RepositoryNotFoundError` / `401 Client Error` / *"is not a valid model identifier"* | **Nombre del modelo mal escrito** (¡también da 401!) o modelo privado | Copia el nombre exacto desde la web: `Organización/Modelo` |
 | `GatedRepoError` / `403` / *"You must have access to it and be authenticated"* | Modelo con licencia que no has aceptado, o falta el token | Acepta la licencia en la web del modelo con tu cuenta; `hf auth login`; para vLLM pasa `HF_TOKEN` |
 | `PermissionError: [Errno 13]` en `/srv/ia/hf-cache` o `.cache/huggingface` | Ficheros de la caché compartida creados por otro usuario o por un contenedor (root) sin permisos de grupo | Avisa al formador: `sudo setfacl -R -m g:docker:rwX -m d:g:docker:rwX /srv/ia/hf-cache` |
-| La descarga es muy lenta o se corta | Red saturada | Mira el estado con `bash ~/material/codigo/modulo1/download_models.sh --status`; si se cortó, relánzalo sin opciones (continúa donde se quedó). Mientras tanto, usa un modelo que ya esté completo |
+| La descarga es muy lenta o se corta | Red saturada | Mira el estado con `bash ~/edge_ai_training/codigo/modulo1/download_models.sh --status`; si se cortó, relánzalo sin opciones (continúa donde se quedó). Mientras tanto, usa un modelo que ya esté completo |
 | `download_models.sh --status` muestra un modelo «a medias» | La descarga se interrumpió | Relanza `download_models.sh` (sin opciones) |
 | `download_models.sh`: *"Ya hay una descarga en marcha"* | Otra persona de tu estación ya la lanzó | Nada que hacer: es la misma caché para todos. Sigue con `--status` |
 | vLLM tarda mucho en arrancar y el registro muestra *Downloading* | El modelo aún no estaba en la caché y lo está descargando vLLM | Espera, o comprueba con `--status` si la descarga en segundo plano va por ese modelo |
@@ -63,7 +63,7 @@ cd trabajo/modulo2 && python ex2_1_transformers.py
 
 | Síntoma | Causa probable | Solución |
 |---|---|---|
-| `permission denied while trying to connect to the Docker daemon socket` | El usuario no está en el grupo `docker` | Avisa (`sudo usermod -aG docker <usuario>` desde la cuenta `formacion`, y volver a entrar) |
+| `permission denied while trying to connect to the Docker daemon socket` | El usuario no está en el grupo `docker` | Desde la cuenta de administración: `sudo bash ~/edge_ai_training/codigo/modulo1/create_user.sh <usuario> <puesto>` (vuelve a aplicar el grupo) y volver a entrar |
 | `could not select device driver "" with capabilities: [[gpu]]` | Docker no está configurado para la GPU | Avisa (`sudo nvidia-ctk runtime configure --runtime=docker && sudo systemctl restart docker`) |
 | `Bind for 0.0.0.0:800X failed: port is already allocated` | Otra persona (u otro contenedor) ya usa ese puerto | `docker ps` (columna PORTS); comprueba tu puesto (`echo $SEAT $VLLM_PORT`); ¿habéis elegido el mismo puesto? |
 | `Conflict. The container name "/vllm-<usuario>" is already in use` | Ya tienes un contenedor con ese nombre (aunque esté parado) | `docker rm -f $VLLM_CONTAINER` (solo el **tuyo**) |
@@ -134,13 +134,13 @@ La ZGX Nano tiene **128 GB compartidos** entre CPU y GPU. Si se agota, **toda la
 | Síntoma | Causa probable | Solución |
 |---|---|---|
 | `create_user.sh`: *"El puesto N ya pertenece a ..."* | Otra persona ya eligió ese puesto | Elige otro libre (`cat /srv/ia/seats/*`) |
-| `create_user.sh`: *"... is not in the sudoers file"* | La cuenta con la que lo ejecutas no es administradora | Ejecútalo desde la cuenta `formacion` (`ssh formacion@<IP>`) |
+| `create_user.sh`: *"... is not in the sudoers file"* | La cuenta con la que lo ejecutas no es administradora | Ejecútalo desde la cuenta de administración de la estación (`ssh <cuenta_admin>@<IP>`) |
 | `echo $SEAT` no muestra nada | La terminal se abrió antes de configurar el puesto | `source ~/.zgx_course` (o cierra y abre la terminal) |
 | Los scripts usan el puerto 8000 aunque soy del puesto 2 | Igual que el anterior: no se ha cargado `~/.zgx_course` | `source ~/.zgx_course`; comprueba `grep curso_ia ~/.bashrc` |
 | Lanzo vLLM: *"El puerto 800X ya está en uso"* | Dos usuarios con el mismo puesto, o un contenedor antiguo | `docker ps`; si el contenedor es tuyo con otro nombre, bórralo; si no, cambia de puesto (`configure_seat.sh`) |
 | Lanzo vLLM: *"Ya hay 2 servidores vLLM en esta estación"* | Límite de memoria compartida | Usa el de un compañero/a: `export VLLM_URL=http://localhost:<su_puerto>/v1` |
 | `docker: permission denied` justo después de crear el usuario | La sesión se abrió antes de añadirte al grupo `docker` | Sal (`exit`) y vuelve a entrar. En VS Code: `F1` → *Remote-SSH: Kill VS Code Server on Host* y reconecta. `diagnostics.sh` te dice si es esto |
-| `docker: permission denied` aunque has vuelto a entrar | Tu usuario no está en el grupo `docker` (`id -nG` no lo muestra) | Desde la cuenta `formacion`: `sudo bash /srv/ia/material/codigo/modulo1/create_user.sh <tu_usuario> <tu_puesto>` (vuelve a aplicar el grupo y lo comprueba) |
+| `docker: permission denied` aunque has vuelto a entrar | Tu usuario no está en el grupo `docker` (`id -nG` no lo muestra) | Desde la cuenta de administración: `sudo bash ~/edge_ai_training/codigo/modulo1/create_user.sh <tu_usuario> <tu_puesto>` (vuelve a aplicar el grupo y lo comprueba) |
 | He parado sin querer el servidor de mi compañero/a | Se usó un nombre de contenedor que no era el propio | Avísale; que lo relance con `start_vllm.sh`. Usa siempre `$VLLM_CONTAINER` / `$WEB_CONTAINER` |
 | Mi compañero/a no ve mi Open WebUI desde su portátil | La red solo permite algunos puertos | Prueba `http://<IP>:<tu WEB_PORT>` desde tu portátil; si falla, túnel SSH o avisa (hay que abrir 3000-3003 y 8000-8003) |
 | No encuentro los ficheros de mi compañero/a | Cada usuario tiene su carpeta privada | Compartid por `scp`, correo o una carpeta del portátil; las carpetas de usuario no son visibles entre sí |
@@ -149,9 +149,11 @@ La ZGX Nano tiene **128 GB compartidos** entre CPU y GPU. Si se agota, **toda la
 
 | Síntoma | Causa probable | Solución |
 |---|---|---|
-| `'git' no se reconoce como nombre de un cmdlet` | Git no está instalado (o la terminal se abrió antes de instalarlo) | `winget install --id Git.Git -e` y abre una terminal nueva; o descarga el ZIP desde la web del repositorio |
-| `git pull`: *"Your local changes to the following files would be overwritten"* | Has editado ficheros dentro de la carpeta del repositorio | `git stash` y `git pull` (tus cambios quedan guardados; `git stash pop` para recuperarlos). Mejor: trabaja en una copia fuera del repositorio |
+| `git: command not found` en la estación | Git no viene instalado en la estación | Usa el ZIP (módulo 1, paso 2). Después, `create_user.sh` instala git y ya podrás usarlo con tu usuario |
+| `bash: .../create_user.sh: No such file or directory` | El repositorio no está en la carpeta personal de la cuenta de administración, o quedó con otro nombre (`edge_ai_training-main` si vino de un ZIP) | `ls ~`; descárgalo (módulo 1, paso 2) o renómbralo: `mv ~/edge_ai_training-main ~/edge_ai_training` |
+| `git clone`: *"destination path 'edge_ai_training' already exists"* | Tu compañero/a ya lo descargó con la misma cuenta | No pasa nada: sigue con el paso siguiente |
+| `git pull`: *"Your local changes to the following files would be overwritten"* | Has editado ficheros dentro de la carpeta del repositorio | `git stash` y `git pull` (tus cambios quedan guardados; `git stash pop` para recuperarlos). Mejor: trabaja en `~/trabajo`, no dentro del repositorio |
 | `git pull`: *"Already up to date"* pero no veo las soluciones | El formador aún no las ha publicado | Espera al aviso y repite `git pull` |
 | `git clone`: *"Authentication failed"* o pide usuario y contraseña | El repositorio no es público o la URL es incorrecta | Copia la URL exacta de la página del repositorio |
-| No veo las soluciones en la estación (`~/material/soluciones`) | La estación aún no se ha actualizado | Avisa: se actualiza en un momento |
+| No veo las soluciones en `~/edge_ai_training/soluciones` | No has hecho `git pull` con tu usuario, o tu copia vino de un ZIP (sin historial git) | `cd ~/edge_ai_training && git pull`. Si vino de un ZIP, descarga la solución desde la web del repositorio |
 | Un `.sh` copiado desde Windows falla con `$'\r': command not found` | Finales de línea de Windows (CRLF) | `sed -i 's/\r$//' fichero.sh` (el repositorio ya los fuerza a LF; pasa si los editas en Windows sin cuidado) |

@@ -13,7 +13,7 @@
 | ☐ | A2. Terminal y cliente SSH funcionando en el portátil |
 | ☐ | A3. Visual Studio Code + extensiones Remote - SSH y Python |
 | ☐ | A4. Navegador actualizado |
-| ☐ | A5. Git + descargar el material del curso |
+| ☐ | A5. Abrir el repositorio del curso en el navegador |
 | ☐ | B. Lecturas y vídeos |
 | ☐ | C. Autoevaluación de nivel de entrada (Linux y Python) |
 
@@ -60,25 +60,16 @@ Con Remote - SSH, VS Code se ejecuta en tu portátil pero **edita y ejecuta los 
 
 Chrome, Firefox o Edge **actualizado**. Lo usaremos para la interfaz de chat (Open WebUI).
 
-### A5. Descargar el material del curso
+### A5. El repositorio del curso
 
 Todo el material (guías, referencia de comandos, código y, durante el curso, las soluciones) está en un repositorio git:
 
-> **<URL_DEL_REPOSITORIO>**
+> **<https://github.com/angel-gonzalez-villan/edge_ai_training>**
 
-1. Instala **git** si no lo tienes (compruébalo con `git --version`):
-   - Windows: `winget install --id Git.Git -e` (o descárgalo de <https://git-scm.com>). Cierra y vuelve a abrir la terminal.
-   - macOS: `xcode-select --install`.
-2. Descarga el material en la carpeta que prefieras (p. ej. Documentos):
-   ```powershell
-   cd $HOME\Documents
-   git clone <URL_DEL_REPOSITORIO>
-   ```
-3. Abre `edge_ai_training\README.md` (en VS Code: botón derecho → *Open Preview*, o en la web del repositorio) y comprueba que tienes las guías de los 4 módulos.
+1. Ábrelo en el navegador y guárdalo en favoritos: las guías se leen ahí, con formato, durante todo el curso.
+2. Comprueba que ves las guías de los 4 módulos.
 
-Durante el curso, cuando se publiquen las soluciones, bastará con `git pull` dentro de esa carpeta.
-
-> Sin git: en la página del repositorio, **Code → Download ZIP**.
+No hace falta descargarlo en el portátil: en el módulo 1 lo descargarás directamente en la estación ZGX Nano, y durante el curso recibirás allí las soluciones con `git pull`.
 
 ---
 

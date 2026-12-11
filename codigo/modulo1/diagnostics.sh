@@ -46,8 +46,8 @@ elif id -nG "$USER" | tr ' ' '\n' | grep -qx docker && ! id -nG | tr ' ' '\n' | 
     echo "Estás en el grupo docker, pero esta sesión es anterior: cierra la sesión y vuelve a entrar"
     echo "(en VS Code: F1 → 'Remote-SSH: Kill VS Code Server on Host' y reconecta)."
 elif ! id -nG "$USER" | tr ' ' '\n' | grep -qx docker; then
-    echo "Tu usuario NO está en el grupo docker. Desde la cuenta formacion:"
-    echo "   sudo bash /srv/ia/material/codigo/modulo1/create_user.sh $USER <tu_puesto>"
+    echo "Tu usuario NO está en el grupo docker. Desde la cuenta de administración de la estación:"
+    echo "   sudo bash ~/edge_ai_training/codigo/modulo1/create_user.sh $USER <tu_puesto>"
 else
     echo "Docker no responde (¿está arrancado? systemctl status docker)."
 fi
@@ -58,7 +58,7 @@ if [[ -n "${SEAT:-}" ]]; then
     echo "   vLLM: puerto $VLLM_PORT (contenedor $VLLM_CONTAINER)"
     echo "   Open WebUI: puerto $WEB_PORT (contenedor $WEB_CONTAINER)"
 else
-    echo "   Sin puesto configurado. Ejecuta: bash ~/material/codigo/modulo1/configure_seat.sh <1|2|3|4>"
+    echo "   Sin puesto configurado. Ejecuta: bash ~/edge_ai_training/codigo/modulo1/configure_seat.sh <1|2|3|4>"
 fi
 if [[ -d /srv/ia/seats ]]; then
     echo "   Puestos ocupados en la estación:"

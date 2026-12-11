@@ -2,7 +2,9 @@
 
 **Al terminar este módulo sabrás:** crear tu usuario en la estación y conectarte por SSH y con VS Code, comprobar el estado del hardware y crear tu propio entorno de Python con aceleración por GPU.
 
-> 📋 Necesitas la **IP de tu estación** y la contraseña de la cuenta de arranque `formacion` (se dan al empezar). En esta guía usamos `192.168.1.101` como ejemplo: **sustitúyela por la IP de tu estación**.
+> 📋 Necesitas la **IP de tu estación** y el **usuario y la contraseña de su cuenta de administración** (se dan al empezar). En esta guía usamos `192.168.1.101` como IP de ejemplo y `<cuenta_admin>` en lugar del nombre de esa cuenta: **sustitúyelos por los de tu estación**.
+>
+> La estación está recién instalada: en este módulo descargarás en ella el repositorio del curso y la dejarás lista para trabajar.
 
 ---
 
@@ -31,44 +33,66 @@ El **puesto** decide tus puertos. Así, si los dos lanzáis un servidor, **no ch
 
 ## Práctica 1.1 — Tu usuario y la conexión
 
-### Paso 1: entrar con la cuenta de arranque
+### Paso 1: entrar con la cuenta de administración
 
 En tu portátil abre **PowerShell** (Windows) o **Terminal** (macOS/Linux):
 
 ```powershell
-ssh formacion@192.168.1.101
+ssh <cuenta_admin>@192.168.1.101
 ```
 
 - La primera vez pregunta si confías en el equipo (*Are you sure you want to continue connecting*): escribe `yes`.
-- Escribe la contraseña de la cuenta `formacion` (**no se ve nada mientras escribes**; es normal).
+- Escribe la contraseña de la cuenta de administración (**no se ve nada mientras escribes**; es normal).
 
 Compruébalo:
 
 ```bash
 hostname        # nombre de la estación (p. ej. zgx-01)
-whoami          # formacion
+whoami          # el nombre de la cuenta de administración
 uname -m        # aarch64  -> procesador ARM de 64 bits
 ```
 
-### Paso 2: crear tu usuario y elegir puesto
+### Paso 2: descargar el repositorio del curso en la estación
+
+El repositorio que estás leyendo en el navegador contiene los scripts que vas a necesitar. Descárgalo en la carpeta personal de la cuenta de administración:
+
+```bash
+cd ~
+git clone https://github.com/angel-gonzalez-villan/edge_ai_training
+ls ~/edge_ai_training          # README.md, codigo, 01_Modulo1_..., etc.
+```
+
+- Si responde `destination path 'edge_ai_training' already exists`, tu compañero/a ya lo ha descargado con esta cuenta: continúa con el paso 3.
+- Si `git` no está instalado o la estación no llega al repositorio, usa el **ZIP**: en la página del repositorio, **Code → Download ZIP**, y súbelo desde el portátil (o arrástralo al explorador de VS Code si ya estás conectado a la estación):
+  ```powershell
+  scp $HOME\Downloads\edge_ai_training-main.zip <cuenta_admin>@192.168.1.101:~
+  ```
+  Y en la estación, descomprímelo con el nombre que esperan los scripts:
+  ```bash
+  cd ~
+  python3 -m zipfile -e edge_ai_training-main.zip . && mv edge_ai_training-main edge_ai_training
+  ```
+
+### Paso 3: crear tu usuario y elegir puesto
 
 Sustituye `ana` por tu nombre (minúsculas, sin espacios ni tildes) y `1` por tu puesto:
 
 ```bash
-sudo bash /srv/ia/material/codigo/modulo1/create_user.sh ana 1
+sudo bash ~/edge_ai_training/codigo/modulo1/create_user.sh ana 1
 ```
 
-- `sudo` pide la contraseña de `formacion` (es una acción de administración).
+- `sudo` pide la contraseña de la cuenta de administración.
+- La primera vez en cada estación tarda algo más: instala los paquetes del sistema que falten y crea las carpetas compartidas del curso.
 - Después te pide **la contraseña de tu nuevo usuario** dos veces. **Apúntala.**
 - Al terminar verás un resumen con **tus puertos**.
 
-Tu compañero/a hace lo mismo con su nombre y **otro puesto** (`sudo bash ... luis 2`). Si compartís portátil, cread solo uno (`ana_luis 1`).
+Tu compañero/a hace lo mismo con su nombre y **otro puesto** (`sudo bash ~/edge_ai_training/codigo/modulo1/create_user.sh luis 2`). Si compartís portátil, cread solo uno (`ana_luis 1`).
 
-> ¿Qué ha hecho el script? Crea el usuario, le da acceso a Docker y a la GPU, guarda tu configuración de puesto en `~/.zgx_course`, enlaza el material compartido en `~/material` y copia el código de los ejercicios a `~/trabajo`.
+> ¿Qué ha hecho el script? Crea el usuario y le da acceso a Docker y a la GPU; guarda tu configuración de puesto en `~/.zgx_course`; deja **tu propia copia del repositorio** en `~/edge_ai_training` (ahí recibirás las soluciones con `git pull`) y copia el código de los ejercicios a `~/trabajo`, que es donde trabajarás.
 
-Sal de la cuenta de arranque: `exit`. **A partir de ahora entra siempre con tu usuario.**
+Sal de la cuenta de administración: `exit`. **A partir de ahora entra siempre con tu usuario.**
 
-### Paso 3: entrar con tu usuario
+### Paso 4: entrar con tu usuario
 
 ```powershell
 ssh ana@192.168.1.101
@@ -77,35 +101,36 @@ ssh ana@192.168.1.101
 ```bash
 whoami                       # ana
 echo $SEAT $VLLM_PORT $WEB_PORT    # p. ej.: 1 8000 3000
+ls ~/edge_ai_training        # tu copia del repositorio del curso
 ls ~/trabajo                 # modulo1 ... modulo4, requirements.txt
 docker ps                    # sin error de permisos = tu usuario puede usar Docker
 ```
 
-> Si `docker ps` dice *permission denied*, sal (`exit`) y vuelve a entrar. Si sigue igual, ejecuta `bash ~/material/codigo/modulo1/diagnostics.sh`: en la sección DOCKER te dice qué pasa.
+> Si `docker ps` dice *permission denied*, sal (`exit`) y vuelve a entrar. Si sigue igual, ejecuta `bash ~/edge_ai_training/codigo/modulo1/diagnostics.sh`: en la sección DOCKER te dice qué pasa.
 
-### Paso 4: poner a descargar los modelos (en segundo plano)
+### Paso 5: poner a descargar modelos e imágenes (en segundo plano)
 
-Los modelos que usaremos ocupan unos 25 GB. Normalmente ya están en la estación, pero por si acaso, **una persona por estación** lanza esto (si ya estaban, termina en segundos):
+La estación viene vacía: hay que descargar los modelos (unos 25 GB) y las imágenes Docker de vLLM y de Open WebUI. **Una persona por estación** lanza la descarga nada más tener su usuario:
 
 ```bash
-bash ~/material/codigo/modulo1/download_models.sh
+bash ~/edge_ai_training/codigo/modulo1/download_models.sh
 ```
 
 La descarga sigue sola aunque cierres la terminal, así que puedes seguir con el módulo. Para ver cómo va, en cualquier momento y desde cualquier usuario de la estación:
 
 ```bash
-bash ~/material/codigo/modulo1/download_models.sh --status
+bash ~/edge_ai_training/codigo/modulo1/download_models.sh --status
 ```
 
 ```
-  ✅ completo   Qwen/Qwen2.5-1.5B-Instruct       3.1 / ~3.1 GB   (módulo 2 (transformers))
-  ⬇️  bajando    Qwen/Qwen2.5-7B-Instruct         6.4 / ~15.2 GB  (módulos 2-4 (vLLM))
-  ·  pendiente  Qwen/Qwen2.5-3B-Instruct         0.0 / ~6.2 GB   (módulo 2 (cambio de modelo))
+  ✅ completo   Qwen/Qwen2.5-1.5B-Instruct       3.1 / ~3.1  GB   (módulo 2 (transformers))
+  ⬇️  bajando    nvcr.io/nvidia/vllm:26.05-py3                (imagen Docker · módulos 2-4 (servidor vLLM))
+  ·  pendiente  Qwen/Qwen2.5-7B-Instruct         0.0 / ~15.2 GB   (módulos 2-4 (vLLM))
 ```
 
-Si se corta (red, reinicio…), vuelve a lanzarlo: continúa donde se quedó. El modelo con licencia (Gemma) solo se descarga si has hecho `hf auth login` (lo haremos en el módulo 2; puedes relanzarlo después).
+Se descarga en el orden en que se necesita. Si se corta (red, reinicio…), vuelve a lanzarlo: continúa donde se quedó. El modelo con licencia (Gemma) solo se descarga si has hecho `hf auth login` (lo haremos en el módulo 2; puedes relanzarlo después).
 
-### Paso 5: entrar sin contraseña (clave SSH)
+### Paso 6: entrar sin contraseña (clave SSH)
 
 Si no generaste la clave en la preparación previa: `ssh-keygen -t ed25519` (Enter a todo).
 
@@ -123,7 +148,7 @@ Copia tu clave **pública** a **tu usuario** de la estación:
 
 Prueba de nuevo `ssh ana@192.168.1.101`: ya **no debe pedir contraseña**.
 
-### Paso 6: VS Code conectado a la estación
+### Paso 7: VS Code conectado a la estación
 
 1. Abre VS Code → `F1` → escribe **Remote-SSH: Connect to Host...** → `ana@192.168.1.101` (tu usuario).
 2. Si pregunta la plataforma, elige **Linux**.
@@ -140,7 +165,7 @@ Prueba de nuevo `ssh ana@192.168.1.101`: ya **no debe pedir contraseña**.
 Ejecuta el script de diagnóstico (no modifica nada):
 
 ```bash
-bash ~/material/codigo/modulo1/diagnostics.sh
+bash ~/edge_ai_training/codigo/modulo1/diagnostics.sh
 ```
 
 Y explora estas herramientas:
@@ -193,7 +218,7 @@ pip install -r requirements.txt
 
 > 💡 La línea de `torch` usa un índice especial: la versión de PyTorch compilada para **CUDA 13 y procesadores ARM**. Sin `--index-url` se instalaría una versión que **no usa la GPU**.
 >
-> Es rápido porque los paquetes ya están en una **caché compartida** de la estación (`/srv/ia/pip-cache`).
+> La primera persona de la estación tarda unos minutos (PyTorch ocupa varios GB). Los paquetes quedan en una **caché compartida** (`/srv/ia/pip-cache`), así que a la segunda persona le tarda mucho menos.
 
 Comprobación rápida:
 
@@ -222,9 +247,10 @@ Verás varias líneas `PENDIENTE`. Abre `ex1_environment.py` (en VS Code o con `
 
 ## Para recordar
 
-- Entra siempre con **tu usuario**: `ssh <tu_usuario>@<IP>`. La cuenta `formacion` solo sirve para crear usuarios.
-- Tu **puesto** fija tus puertos: `echo $SEAT $VLLM_PORT $WEB_PORT`. Para cambiarlo: `bash ~/material/codigo/modulo1/configure_seat.sh <n>` y `source ~/.zgx_course`.
+- Entra siempre con **tu usuario**: `ssh <tu_usuario>@<IP>`. La cuenta de administración solo sirve para crear usuarios.
+- Tu copia del repositorio está en `~/edge_ai_training`; para recibir las soluciones: `cd ~/edge_ai_training && git pull`.
+- Tu **puesto** fija tus puertos: `echo $SEAT $VLLM_PORT $WEB_PORT`. Para cambiarlo: `bash ~/edge_ai_training/codigo/modulo1/configure_seat.sh <n>` y `source ~/.zgx_course`.
 - **Memoria unificada y compartida**: vigílala con `free -h`.
 - Antes de trabajar en Python: `cd ~/trabajo` y `source .venv/bin/activate`.
-- ¿Están los modelos? `bash ~/material/codigo/modulo1/download_models.sh --status`.
+- ¿Están los modelos? `bash ~/edge_ai_training/codigo/modulo1/download_models.sh --status`.
 - ¿Algo falla? Mira [Solucion_de_Problemas.md](Solucion_de_Problemas.md).

@@ -4,9 +4,9 @@
 
 | Acción | Comando |
 |---|---|
-| Crear tu usuario (una vez, desde la cuenta `formacion`) | `sudo bash /srv/ia/material/codigo/modulo1/create_user.sh <usuario> <puesto>` |
+| Crear tu usuario (una vez, desde la cuenta de administración) | `sudo bash ~/edge_ai_training/codigo/modulo1/create_user.sh <usuario> <puesto>` |
 | Ver tu puesto y tus puertos | `echo $SEAT $VLLM_PORT $WEB_PORT` |
-| Cambiar de puesto | `bash ~/material/codigo/modulo1/configure_seat.sh <n>` y `source ~/.zgx_course` |
+| Cambiar de puesto | `bash ~/edge_ai_training/codigo/modulo1/configure_seat.sh <n>` y `source ~/.zgx_course` |
 | Ver puestos ocupados | `ls /srv/ia/seats; cat /srv/ia/seats/*` |
 | Quién está conectado | `who` |
 
@@ -19,14 +19,16 @@
 
 > Dos personas con dos portátiles → **un usuario cada una**. Una pareja con un solo portátil → **un usuario** para las dos. Máximo **2 servidores vLLM** por estación.
 
-## Material del curso (repositorio git, en el portátil)
+## Repositorio del curso (en la estación)
 
 | Acción | Comando |
 |---|---|
-| Descargar la primera vez | `git clone <URL_DEL_REPOSITORIO>` |
-| Recibir soluciones y correcciones | `cd edge_ai_training` y `git pull` |
+| Descargarlo la primera vez (cuenta de administración, módulo 1) | `cd ~ && git clone https://github.com/angel-gonzalez-villan/edge_ai_training` |
+| Sin git: ZIP subido a la estación | `python3 -m zipfile -e edge_ai_training-main.zip . && mv edge_ai_training-main edge_ai_training` |
+| Tu copia (la crea `create_user.sh`) | `~/edge_ai_training` |
+| Recibir soluciones y correcciones | `cd ~/edge_ai_training && git pull` |
 | `git pull` se queja de cambios locales | `git stash` y después `git pull` |
-| En la estación | No hace falta: está en `~/material` (se actualiza durante el curso) |
+| En el portátil | No hace falta descargarlo: las guías se leen en el navegador |
 
 ## Conexión (desde el portátil)
 
@@ -65,7 +67,7 @@ source ~/.zgx_course                # recargar tu configuración de puesto
 
 | Comando | Muestra |
 |---|---|
-| `bash ~/material/codigo/modulo1/diagnostics.sh` | Resumen completo de la estación |
+| `bash ~/edge_ai_training/codigo/modulo1/diagnostics.sh` | Resumen completo de la estación |
 | `nvidia-smi` / `watch -n 1 nvidia-smi` | GPU (la memoria sale "Not Supported": es normal) |
 | `free -h` | Memoria (mira `available`) |
 | `htop` (salir: `q`) | Procesos y CPU |
@@ -82,8 +84,8 @@ source ~/.zgx_course                # recargar tu configuración de puesto
 | `python -c "import torch; print(torch.cuda.is_available())"` | ¿Ve PyTorch la GPU? |
 | `hf auth login` / `hf auth whoami` / `hf auth logout` | Sesión de Hugging Face |
 | `hf download Qwen/Qwen2.5-3B-Instruct` | Descargar un modelo a la caché |
-| `bash ~/material/codigo/modulo1/download_models.sh` | Descargar los modelos del curso en segundo plano |
-| `bash ~/material/codigo/modulo1/download_models.sh --status` | ¿Cómo va la descarga? (`--stop` para detenerla) |
+| `bash ~/edge_ai_training/codigo/modulo1/download_models.sh` | Descargar los modelos del curso en segundo plano |
+| `bash ~/edge_ai_training/codigo/modulo1/download_models.sh --status` | ¿Cómo va la descarga? (`--stop` para detenerla) |
 | `ls $HF_HUB_CACHE` | Modelos descargados (caché compartida de la estación) |
 
 ## Docker
@@ -102,12 +104,12 @@ source ~/.zgx_course                # recargar tu configuración de puesto
 ## vLLM (TU servidor del modelo: puerto $VLLM_PORT, contenedor $VLLM_CONTAINER)
 
 ```bash
-bash ~/material/soluciones/modulo2/start_vllm.sh                         # modelo por defecto (Qwen2.5-7B)
-MODEL=Qwen/Qwen2.5-3B-Instruct bash ~/material/soluciones/modulo2/start_vllm.sh
-QUANTIZATION=fp8 bash ~/material/soluciones/modulo2/start_vllm.sh          # FP8 al vuelo: más rápido
-MAX_CONTEXT=32768 bash ~/material/soluciones/modulo2/start_vllm.sh           # más contexto (misma memoria: 0.3)
-API_KEY=MiClave bash ~/material/soluciones/modulo2/start_vllm.sh           # exigir clave
-HF_HUB_OFFLINE=1 bash ~/material/soluciones/modulo2/start_vllm.sh          # sin Internet
+bash ~/edge_ai_training/soluciones/modulo2/start_vllm.sh                         # modelo por defecto (Qwen2.5-7B)
+MODEL=Qwen/Qwen2.5-3B-Instruct bash ~/edge_ai_training/soluciones/modulo2/start_vllm.sh
+QUANTIZATION=fp8 bash ~/edge_ai_training/soluciones/modulo2/start_vllm.sh          # FP8 al vuelo: más rápido
+MAX_CONTEXT=32768 bash ~/edge_ai_training/soluciones/modulo2/start_vllm.sh           # más contexto (misma memoria: 0.3)
+API_KEY=MiClave bash ~/edge_ai_training/soluciones/modulo2/start_vllm.sh           # exigir clave
+HF_HUB_OFFLINE=1 bash ~/edge_ai_training/soluciones/modulo2/start_vllm.sh          # sin Internet
 docker logs --tail 40 $VLLM_CONTAINER
 bash ~/trabajo/modulo2/stop_vllm.sh                                       # parar (solo el tuyo)
 ```

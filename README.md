@@ -84,34 +84,32 @@ flowchart LR
 
 **1 · Preparación.** Completa la [**preparación previa**](00_Preparacion_Previa.md): cuentas, software del portátil y lecturas introductorias.
 
-**2 · Descarga el material.**
+**2 · Lee las guías aquí.** Las guías se leen en el navegador, en esta página: en el portátil no hace falta descargar nada.
+
+**3 · Descarga el repositorio en la estación.** En el [módulo 1](01_Modulo1_Puesta_en_marcha.md) lo clonarás en la ZGX Nano, que viene recién instalada, y cada usuario tendrá su propia copia en `~/edge_ai_training`:
 
 ```bash
-git clone <URL_DEL_REPOSITORIO>
-cd edge_ai_training
+git clone https://github.com/angel-gonzalez-villan/edge_ai_training
 ```
 
 > [!TIP]
-> ¿Sin git? En la página del repositorio: **Code → Download ZIP**. Para instalarlo en Windows: `winget install --id Git.Git -e`.
+> ¿Sin git o sin acceso desde la estación? En esta página: **Code → Download ZIP**, súbelo a la estación y descomprímelo como `edge_ai_training` (el módulo 1 explica cómo).
 
-**3 · Actualizaciones.** Las soluciones de cada módulo se publican a medida que avanza el curso:
+**4 · Actualizaciones.** Las soluciones de cada módulo se publican a medida que avanza el curso. En la estación, con tu usuario:
 
 ```bash
-git pull
+cd ~/edge_ai_training && git pull
 ```
 
 > [!WARNING]
-> No edites los ficheros dentro de esta carpeta: copia lo que necesites a otro sitio. Si `git pull` se queja de cambios locales, `git stash` y vuelve a intentarlo.
-
-> [!IMPORTANT]
-> En las estaciones ZGX Nano **no hace falta descargar nada**: el repositorio ya está en `~/material` y se actualiza solo.
+> No edites los ficheros dentro de `~/edge_ai_training`: los ejercicios se hacen en `~/trabajo`, que es tu copia de trabajo. Si `git pull` se queja de cambios locales, `git stash` y vuelve a intentarlo.
 
 ## 📚 Módulos
 
 | | Módulo | Qué aprendes | Herramientas |
 |:-:|---|---|---|
-| 📋 | [**Preparación previa**](00_Preparacion_Previa.md) | Cuentas, software y conceptos básicos: tokens, contexto, cuantización | Hugging Face · VS Code · git |
-| 🖥️ | [**1 · Puesta en marcha**](01_Modulo1_Puesta_en_marcha.md) | Tu usuario y tu puesto, conexión remota, diagnóstico, entorno de Python con GPU | SSH · `nvidia-smi` · PyTorch |
+| 📋 | [**Preparación previa**](00_Preparacion_Previa.md) | Cuentas, software y conceptos básicos: tokens, contexto, cuantización | Hugging Face · VS Code · SSH |
+| 🖥️ | [**1 · Puesta en marcha**](01_Modulo1_Puesta_en_marcha.md) | Repositorio en la estación, tu usuario y tu puesto, conexión remota, diagnóstico, entorno de Python con GPU | SSH · git · `nvidia-smi` · PyTorch |
 | 🤗 | [**2 · Modelos y vLLM**](02_Modulo2_Modelos_y_vLLM.md) | Elegir modelos y licencias, `transformers`, servir con vLLM, API REST, concurrencia | Hugging Face · vLLM · Docker · `curl` |
 | 💬 | [**3 · Open WebUI**](03_Modulo3_Open_WebUI.md) | Chat web en red, parámetros de generación, consulta de documentos (RAG), asistentes | Open WebUI |
 | 🐍 | [**4 · Programación**](04_Modulo4_Programacion.md) | API desde Python, *system prompt*, salida JSON, lotes robustos, agente con herramientas | `openai` · JSON Schema |

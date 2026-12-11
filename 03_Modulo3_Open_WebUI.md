@@ -14,7 +14,7 @@ docker ps                                          # debe aparecer vllm-<tu_usua
 curl -s localhost:$VLLM_PORT/v1/models | python3 -m json.tool
 ```
 
-Si no aparece: `bash ~/material/soluciones/modulo2/start_vllm.sh` (3-5 min).
+Si no aparece: `bash ~/edge_ai_training/soluciones/modulo2/start_vllm.sh` (3-5 min).
 (Si en tu estación sois 3-4 y usas el vLLM de otra persona, ver la nota del Paso 1.)
 
 ---
@@ -113,7 +113,11 @@ Son dos documentos **ficticios** (así sabemos que el modelo no los conoce de an
 - `reglamento_IES_Valle_Verde.md` — normas de un instituto inventado
 - `proyecto_huerto_Raices.md` — proyecto interdisciplinar inventado
 
-Ya los tienes en tu portátil, en la copia del repositorio del curso: `edge_ai_training\codigo\modulo3\documentos\` (en Markdown; Open WebUI acepta ese formato y también PDF, Word o texto). Si no descargaste el repositorio, cópialos desde la estación (`~/trabajo/modulo3/documentos/`) con VS Code (clic derecho → *Download...*) o con:
+Para subirlos a Open WebUI tienen que estar en tu portátil (en Markdown; Open WebUI acepta ese formato y también PDF, Word o texto). Descárgalos de una de estas formas:
+
+- Desde la web del repositorio: `codigo/modulo3/documentos/` → abre cada fichero → botón *Download raw file*.
+- Desde VS Code conectado a la estación: `~/trabajo/modulo3/documentos/` → clic derecho → *Download...*
+- Con `scp`, desde PowerShell en el portátil:
 
 ```powershell
 scp <tu_usuario>@192.168.1.101:~/trabajo/modulo3/documentos/* .

@@ -172,4 +172,4 @@ Las herramientas (`list_students`, `student_grades`, `compute_average`) trabajan
 
 - `OpenAI(base_url="http://<IP>:<puerto>/v1", api_key="...")` y `client.chat.completions.create(...)`. En los scripts del curso, la URL sale de `VLLM_URL`.
 - Para JSON fiable: `response_format={"type": "json_schema", "json_schema": {"name": "...", "schema": SCHEMA}}`.
-- Las soluciones están en `~/material/soluciones/modulo4/` cuando se publiquen. Esa carpeta es de solo lectura: para ejecutarlas, cópialas a tu espacio: `cp -r ~/material/soluciones/modulo4 ~/trabajo/solucion_modulo4` (incluye su carpeta `data/`).
+- Las soluciones están en `~/edge_ai_training/soluciones/modulo4/` cuando se publiquen (`cd ~/edge_ai_training && git pull`). Para ejecutarlas, cópialas a tu espacio y así el repositorio queda limpio para el siguiente `git pull`: `cp -r ~/edge_ai_training/soluciones/modulo4 ~/trabajo/solucion_modulo4` (incluye su carpeta `data/`).

@@ -12,7 +12,7 @@
 #        3   |    8002    |      3002
 #        4   |    8003    |      3003
 #
-# Uso:   bash ~/material/codigo/modulo1/configure_seat.sh <1|2|3|4>
+# Uso:   bash ~/edge_ai_training/codigo/modulo1/configure_seat.sh <1|2|3|4>
 #        source ~/.zgx_course        (o cierra y abre la terminal)
 #
 # Lo ejecuta automáticamente create_user.sh; puedes volver a ejecutarlo para
@@ -28,6 +28,7 @@ fi
 
 BASE=/srv/ia
 REGISTRY="$BASE/seats"
+REPO_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
 
 if [[ -d "$REGISTRY" && -w "$REGISTRY" ]]; then
     if [[ -f "$REGISTRY/$SEAT" && "$(cat "$REGISTRY/$SEAT")" != "$USER" ]]; then
@@ -44,13 +45,11 @@ if [[ -d "$REGISTRY" && -w "$REGISTRY" ]]; then
     echo "$USER" > "$REGISTRY/$SEAT"
     HF_HUB="$BASE/hf-cache/hub"
     PIP_CACHE="$BASE/pip-cache"
-    MATERIAL="$BASE/material"
 else
     echo "⚠️  No existe la carpeta compartida $BASE: se usará la configuración local de tu usuario."
     echo "   (No se puede comprobar si otra persona usa el mismo puesto: acordadlo en voz alta)."
     HF_HUB="$HOME/.cache/huggingface/hub"
     PIP_CACHE="$HOME/.cache/pip"
-    MATERIAL="$(cd "$(dirname "$0")/../.." && pwd)"
 fi
 
 VLLM_PORT=$((8000 + SEAT - 1))
@@ -73,11 +72,11 @@ if ! grep -qs 'zgx_course' "$HOME/.bashrc"; then
     printf '\n# Curso IA - HP ZGX Nano\n[ -f ~/.zgx_course ] && . ~/.zgx_course\n' >> "$HOME/.bashrc"
 fi
 
-# Acceso cómodo al material y carpeta de trabajo con una copia del código
-[[ -e "$HOME/material" ]] || ln -s "$MATERIAL" "$HOME/material"
+# Carpeta de trabajo con una copia del código: el repositorio queda intacto para recibir
+# las soluciones con git pull sin conflictos
 if [[ ! -d "$HOME/trabajo" ]]; then
     mkdir -p "$HOME/trabajo"
-    cp -r "$MATERIAL/codigo/." "$HOME/trabajo/"
+    cp -r "$REPO_DIR/codigo/." "$HOME/trabajo/"
     find "$HOME/trabajo" -name '*.sh' -exec sed -i 's/\r$//' {} +
 fi
 
@@ -90,6 +89,7 @@ cat <<EOF
    │ Tu Open WebUI        │ http://${IP:-<IP>}:$WEB_PORT
    │ Tus contenedores     │ vllm-$USER  ·  open-webui-$USER
    │ Tu carpeta de trabajo│ ~/trabajo
+   │ Repositorio del curso│ $REPO_DIR
    └──────────────────────┴──────────────────────────────────────┘
    Para aplicar los cambios en ESTA terminal:  source ~/.zgx_course
 EOF

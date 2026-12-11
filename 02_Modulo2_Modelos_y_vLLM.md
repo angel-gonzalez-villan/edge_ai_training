@@ -14,7 +14,7 @@ cd ~/trabajo && source .venv/bin/activate
 Y comprueba que los modelos han terminado de descargarse (los lanzamos en el módulo 1):
 
 ```bash
-bash ~/material/codigo/modulo1/download_models.sh --status
+bash ~/edge_ai_training/codigo/modulo1/download_models.sh --status
 ```
 
 Si el de 7B aún está bajando, no pasa nada: la Práctica 2.1 usa el de 1,5B, que es el primero de la lista.
@@ -116,9 +116,9 @@ Apunta cada error que encuentres: **síntoma → causa → solución**. Así ser
 
 > 🔎 **Cómo leer un registro de errores:** ve al **final**; busca la última línea que contenga `Error`; lee la frase completa (en inglés suele decir exactamente qué pasa); las líneas de `Traceback` intermedias suelen ser secundarias.
 
-> 💡 Cuando se publique la solución, tendrás la versión correcta en `~/material/soluciones/modulo2/start_vllm.sh`. A partir de ahí es la que usaremos para lanzar vLLM (usa automáticamente tu puerto y tu contenedor):
+> 💡 Cuando se publique la solución, tendrás la versión correcta en `~/edge_ai_training/soluciones/modulo2/start_vllm.sh`. A partir de ahí es la que usaremos para lanzar vLLM (usa automáticamente tu puerto y tu contenedor):
 > ```bash
-> bash ~/material/soluciones/modulo2/start_vllm.sh
+> bash ~/edge_ai_training/soluciones/modulo2/start_vllm.sh
 > ```
 
 ✅ **Comprobación:** `docker ps` muestra **tu** contenedor (`vllm-<tu_usuario>`) con `0.0.0.0:<tu_puerto>->8000/tcp` y el script termina con ✅.
@@ -141,9 +141,9 @@ Recorre las rutas principales del servidor: `/health`, `/v1/models`, `/v1/chat/c
 ### Desde tu portátil
 
 1. **Navegador:** abre `http://192.168.1.101:8000/v1/models` cambiando la IP y **el puerto por el tuyo** (`8000` puesto 1, `8001` puesto 2…). Si ves un texto JSON con el nombre del modelo, **la estación está sirviendo IA en la red**.
-2. **PowerShell:** usa tu copia del repositorio del curso en el portátil (la descargaste en la preparación previa; si no, ver el `README` del repositorio) y ejecuta:
+2. **PowerShell:** descarga `test_api.ps1` al portátil, desde la web del repositorio (`codigo/modulo2/test_api.ps1` → botón *Download raw file*) o desde VS Code conectado a la estación (clic derecho sobre `~/trabajo/modulo2/test_api.ps1` → *Download...*). Después, en la carpeta donde lo hayas guardado:
    ```powershell
-   cd edge_ai_training\codigo\modulo2
+   cd $HOME\Downloads
    powershell -ExecutionPolicy Bypass -File .\test_api.ps1 -Station 192.168.1.101 -Port 8000
    ```
 
@@ -192,13 +192,13 @@ Prueba otras configuraciones en **tu** servidor (cada cambio tarda 3-5 minutos e
 
 ```bash
 # Referencia: 7B en BF16
-bash ~/material/soluciones/modulo2/start_vllm.sh
+bash ~/edge_ai_training/soluciones/modulo2/start_vllm.sh
 # 7B cuantizado a FP8 al vuelo
-QUANTIZATION=fp8 bash ~/material/soluciones/modulo2/start_vllm.sh
+QUANTIZATION=fp8 bash ~/edge_ai_training/soluciones/modulo2/start_vllm.sh
 # Modelo más pequeño
-MODEL=Qwen/Qwen2.5-3B-Instruct bash ~/material/soluciones/modulo2/start_vllm.sh
+MODEL=Qwen/Qwen2.5-3B-Instruct bash ~/edge_ai_training/soluciones/modulo2/start_vllm.sh
 # Modelo con licencia restringida (gated): usa tu token automáticamente
-TOOL_PARSER= MODEL=google/gemma-3-1b-it bash ~/material/soluciones/modulo2/start_vllm.sh
+TOOL_PARSER= MODEL=google/gemma-3-1b-it bash ~/edge_ai_training/soluciones/modulo2/start_vllm.sh
 ```
 
 Haz a todos los modelos **la misma pregunta difícil** (p. ej. un problema de lógica) y compara **velocidad vs. calidad**. Comparar resultados con tu compañero/a ayuda mucho.
@@ -213,7 +213,7 @@ Haz a todos los modelos **la misma pregunta difícil** (p. ej. un problema de l�
 - `transformers`: ideal para **experimentar** en Python. **vLLM**: para **servir** a muchas personas por la red.
 - Tu servidor (puerto `$VLLM_PORT`, contenedor `$VLLM_CONTAINER`):
   ```bash
-  bash ~/material/soluciones/modulo2/start_vllm.sh     # lanzar
+  bash ~/edge_ai_training/soluciones/modulo2/start_vllm.sh     # lanzar
   bash ~/trabajo/modulo2/stop_vllm.sh                  # parar
   docker logs --tail 40 $VLLM_CONTAINER                # mirar el registro
   ```
