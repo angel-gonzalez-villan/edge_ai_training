@@ -128,7 +128,7 @@ bash ~/edge_ai_training/codigo/modulo1/download_models.sh --status
   ·  pendiente  Qwen/Qwen2.5-7B-Instruct         0.0 / ~15.2 GB   (módulos 2-4 (vLLM))
 ```
 
-Se descarga en el orden en que se necesita. Si se corta (red, reinicio…), vuelve a lanzarlo: continúa donde se quedó. El modelo con licencia (Gemma) solo se descarga si has hecho `hf auth login` (lo haremos en el módulo 2; puedes relanzarlo después).
+Se descarga en el orden en que se necesita y **sin pasar por proxies corporativos**: se conecta directamente con los servidores públicos (si el servicio Docker de la estación tiene un proxy configurado, `--status` lo avisa y explica cómo quitarlo). Si se corta (red, reinicio…), vuelve a lanzarlo: continúa donde se quedó. El modelo con licencia (Gemma) solo se descarga si has hecho `hf auth login` (lo haremos en el módulo 2; puedes relanzarlo después).
 
 ### Paso 6: entrar sin contraseña (clave SSH)
 

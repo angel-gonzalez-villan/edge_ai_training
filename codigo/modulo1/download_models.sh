@@ -14,10 +14,21 @@
 #   marcha, el script lo detecta y no la duplica.
 # - Si se corta (red, reinicio...), vuelve a lanzarlo: continúa donde se quedó.
 # - Si tienes token de Hugging Face (hf auth login), también descarga el modelo con licencia.
+# - Conecta DIRECTAMENTE con los servidores públicos (Hugging Face, PyPI), sin pasar
+#   por proxies corporativos configurados en el entorno. Si la red del centro solo
+#   permite salir por proxy:   USE_PROXY=1 bash .../download_models.sh
 # =============================================================================
 set -uo pipefail
 
 [[ -f "$HOME/.zgx_course" ]] && . "$HOME/.zgx_course"
+
+# Sin proxy: se borran las variables que lo activan (las usan hf, pip y Python) y NO_PROXY=*
+# cubre cualquier proxy que alguna librería pudiera leer de otro sitio.
+USE_PROXY="${USE_PROXY:-0}"
+if [[ "$USE_PROXY" != 1 ]]; then
+    unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY all_proxy ALL_PROXY ftp_proxy FTP_PROXY
+    export NO_PROXY="*" no_proxy="*"
+fi
 
 VLLM_IMAGE="${VLLM_IMAGE:-nvcr.io/nvidia/vllm:26.05-py3}"
 OPENWEBUI_IMAGE="${OPENWEBUI_IMAGE:-ghcr.io/open-webui/open-webui:main}"
@@ -55,8 +66,30 @@ find_hf() {
     for candidate in "$(command -v hf 2>/dev/null)" "$HOME/trabajo/.venv/bin/hf" "$TOOLS_VENV/bin/hf"; do
         [[ -n "$candidate" && -x "$candidate" ]] && { echo "$candidate"; return; }
     done
-    python3 -m venv "$TOOLS_VENV" >/dev/null && "$TOOLS_VENV/bin/pip" install -q "huggingface_hub>=0.34" >/dev/null \
+    # PIP_CONFIG_FILE=/dev/null: pip ignora sus ficheros de configuración (pueden fijar un proxy)
+    local pip_config=""
+    [[ "$USE_PROXY" != 1 ]] && pip_config=/dev/null
+    python3 -m venv "$TOOLS_VENV" >/dev/null \
+        && env ${pip_config:+PIP_CONFIG_FILE=$pip_config} "$TOOLS_VENV/bin/pip" install -q "huggingface_hub>=0.34" >/dev/null \
         && echo "$TOOLS_VENV/bin/hf"
+}
+
+# Las imágenes las descarga el servicio Docker, no este script: usa el proxy de SU configuración
+# (systemd o /etc/docker/daemon.json), que solo puede cambiar un administrador.
+report_proxy() {
+    if [[ "$USE_PROXY" == 1 ]]; then
+        echo "Conexión: con el proxy del entorno (USE_PROXY=1)."
+        return
+    fi
+    echo "Conexión: directa, sin proxy (modelos de Hugging Face)."
+    local docker_proxy
+    docker_proxy=$(docker info --format '{{.HTTPProxy}} {{.HTTPSProxy}}' 2>/dev/null | xargs)
+    if [[ -n "$docker_proxy" ]]; then
+        echo "AVISO: el servicio Docker tiene un proxy configurado ($docker_proxy) y descargará las imágenes a través de él."
+        echo "       Para quitarlo, desde la cuenta de administración (reinicia Docker y detiene los contenedores en marcha):"
+        echo "       sudo rm -f /etc/systemd/system/docker.service.d/*proxy*.conf && sudo systemctl daemon-reload && sudo systemctl restart docker"
+        echo "       (si sigue apareciendo, revisa la clave \"proxies\" de /etc/docker/daemon.json)"
+    fi
 }
 
 show_status() {
@@ -66,6 +99,7 @@ show_status() {
     else
         echo "⏸️  No hay ninguna descarga en marcha."
     fi
+    report_proxy
     echo
     partial=0
     for entry in "${ITEMS[@]}"; do
@@ -123,6 +157,7 @@ worker() {
     TOKEN="${HF_TOKEN:-$(cat "$HOME/.cache/huggingface/token" 2>/dev/null || true)}"
 
     echo "=== $(date '+%F %T') inicio ($USER) ==="
+    report_proxy
     for entry in "${ITEMS[@]}"; do
         IFS='|' read -r kind model _ purpose <<< "$entry"
         if [[ "$kind" == image ]]; then
