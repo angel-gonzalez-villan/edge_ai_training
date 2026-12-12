@@ -96,7 +96,7 @@ Selecciona el modelo **Qwen/Qwen2.5-7B-Instruct** arriba a la izquierda y saluda
 
 Abre [codigo/modulo3/ej3_2_registro_parametros.md](codigo/modulo3/ej3_2_registro_parametros.md) y sigue la tabla de experimentos.
 
-- Los parámetros están en el **panel de controles del chat** (icono de ajustes ⚙️, arriba a la derecha) → *Parámetros avanzados*: `Temperature`, `Top P`, `Max Tokens`…
+- Los parámetros están en el panel **Controls**: icono de controles (deslizadores) junto al nombre del modelo, en la caja del mensaje → **Advanced Params** → **Add parameter** (＋) para añadir `Temperature`, `Top P` y `Max Tokens` (ver el detalle en el ejercicio).
 - Cambia **un solo parámetro cada vez** y usa **un chat nuevo** en cada prueba.
 - En el mismo panel está el **System Prompt** (instrucciones de sistema): pruébalo también.
 
