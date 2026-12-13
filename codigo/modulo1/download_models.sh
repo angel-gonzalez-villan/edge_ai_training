@@ -33,12 +33,19 @@ fi
 VLLM_IMAGE="${VLLM_IMAGE:-nvcr.io/nvidia/vllm:26.05-py3}"
 OPENWEBUI_IMAGE="${OPENWEBUI_IMAGE:-ghcr.io/open-webui/open-webui:main}"
 
-# Tipo | nombre | tamaño aproximado en GB (modelos) | para qué se usa. Orden = orden en que se necesitan.
+# Modelo de embeddings de Open WebUI (RAG). Del repositorio (4,4 GB, con variantes ONNX, OpenVINO
+# y TensorFlow) solo hacen falta estos ficheros (~0,5 GB); Open WebUI los lee de la caché compartida.
+EMBEDDING_MODEL="sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+EMBEDDING_FILES="modules.json config.json config_sentence_transformers.json sentence_bert_config.json 1_Pooling/config.json model.safetensors tokenizer.json tokenizer_config.json special_tokens_map.json sentencepiece.bpe.model unigram.json"
+
+# Tipo | nombre | tamaño aproximado en GB (modelos) | para qué se usa | ficheros concretos (vacío = todos)
+# Orden = orden en que se necesitan.
 ITEMS=(
     "model|Qwen/Qwen2.5-1.5B-Instruct|3.1|módulo 2 (transformers)"
     "image|$VLLM_IMAGE|-|módulos 2-4 (servidor vLLM)"
     "model|Qwen/Qwen2.5-7B-Instruct|15.2|módulos 2-4 (vLLM)"
     "image|$OPENWEBUI_IMAGE|-|módulo 3 (chat web)"
+    "model|$EMBEDDING_MODEL|0.47|módulo 3 (documentos en Open WebUI)|$EMBEDDING_FILES"
     "model|Qwen/Qwen2.5-3B-Instruct|6.2|módulo 2 (cambio de modelo)"
     "model|google/gemma-3-1b-it|2.0|módulo 2 (modelo con licencia, opcional)"
 )
@@ -103,7 +110,7 @@ show_status() {
     echo
     partial=0
     for entry in "${ITEMS[@]}"; do
-        IFS='|' read -r kind model size_gb purpose <<< "$entry"
+        IFS='|' read -r kind model size_gb purpose _ <<< "$entry"
         if [[ "$kind" == image ]]; then
             if docker image inspect "$model" >/dev/null 2>&1; then
                 mark="✅ completo  "
@@ -159,7 +166,7 @@ worker() {
     echo "=== $(date '+%F %T') inicio ($USER) ==="
     report_proxy
     for entry in "${ITEMS[@]}"; do
-        IFS='|' read -r kind model _ purpose <<< "$entry"
+        IFS='|' read -r kind model _ purpose files <<< "$entry"
         if [[ "$kind" == image ]]; then
             if docker image inspect "$model" >/dev/null 2>&1; then
                 echo "DONE $model"
@@ -184,7 +191,8 @@ worker() {
         fi
         for attempt in 1 2 3; do
             echo "$(date +%T) descargando $model (intento $attempt)"
-            if HF_TOKEN="$TOKEN" "$HF" download "$model" >/dev/null; then
+            # shellcheck disable=SC2086  # $files: lista de ficheros separada por espacios
+            if HF_TOKEN="$TOKEN" "$HF" download "$model" $files >/dev/null; then
                 echo "DONE $model"
                 break
             fi

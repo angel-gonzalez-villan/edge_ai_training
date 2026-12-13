@@ -66,16 +66,17 @@
 
 ---
 
-## Parte 2 — Evidencia práctica
+## Parte 2 — Comprobación práctica (en el aula)
 
-Envíalo a Angel Gonzalez Villan ([angel.gonzalez-villan@hp.com](mailto:angel.gonzalez-villan@hp.com)) o por el medio que se indique en clase:
+No hay que entregar nada: se comprueba durante el curso, con lo que ya has hecho en cada módulo (son sus comprobaciones ✅):
 
-1. **Captura de pantalla** de Open WebUI abierto **en tu portátil** (que se vea la IP de la estación en la barra de direcciones) con una conversación con el modelo local.
-2. **Tu analizador adaptado**: una copia de `ex4_3_json_analyzer.py` modificada para **tu materia o tu centro** (otro *system prompt* y otro esquema JSON), junto con un ejemplo de su salida.
-3. **Dos problemas** que te hayas encontrado durante el curso y cómo los resolviste (síntoma → causa → solución).
+1. Tu usuario en la estación, con su puesto, y Python usando la GPU (`torch.cuda.is_available()` → `True`).
+2. Tu servidor vLLM respondiendo desde el navegador de tu portátil (`http://<IP>:<tu puerto>/v1/models`).
+3. Open WebUI abierto **en tu portátil**, con una conversación con el modelo local y una consulta sobre documentos.
+4. El analizador del ejercicio 4.3 devolviendo un JSON validado.
 
 ---
 
-## Parte 3 — Reflexión (opcional, 5 líneas)
+## Parte 3 — Reflexión (en el cierre del curso)
 
-¿Cómo usarías la estación en tu centro durante el próximo trimestre? ¿Qué normas pondrías para su uso responsable?
+Se comenta en voz alta al terminar: ¿cómo usarías la estación en tu centro durante el próximo trimestre? ¿Qué normas pondrías para su uso responsable?

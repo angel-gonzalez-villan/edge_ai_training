@@ -113,7 +113,7 @@ cd ~/edge_ai_training && git pull
 | 🤗 | [**2 · Modelos y vLLM**](02_Modulo2_Modelos_y_vLLM.md) | Elegir modelos y licencias, `transformers`, servir con vLLM, API REST, concurrencia | Hugging Face · vLLM · Docker · `curl` |
 | 💬 | [**3 · Open WebUI**](03_Modulo3_Open_WebUI.md) | Chat web en red, parámetros de generación, consulta de documentos (RAG), asistentes | Open WebUI |
 | 🐍 | [**4 · Programación**](04_Modulo4_Programacion.md) | API desde Python, *system prompt*, salida JSON, lotes robustos, agente con herramientas | `openai` · JSON Schema |
-| 🎓 | [**Evaluación final**](Evaluacion_Final.md) | Cuestionario y un caso práctico propio | |
+| 🎓 | [**Evaluación final**](Evaluacion_Final.md) | Cuestionario y comprobación práctica en el aula | |
 
 <details>
 <summary><b>🧰 Material de consulta</b></summary>

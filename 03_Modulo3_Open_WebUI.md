@@ -53,7 +53,7 @@ Completa los **3 huecos** `____` (lee los comentarios del script; para el hueco 
 bash ex3_1_start_openwebui.sh
 ```
 
-La primera vez tarda **1-3 minutos** (prepara la base de datos y descarga un modelo pequeño para la búsqueda en documentos).
+La primera vez tarda unos minutos: prepara su base de datos y carga el modelo para la búsqueda en documentos (*embeddings*). Ese modelo lo descarga `download_models.sh` una sola vez por estación y Open WebUI lo toma de la caché compartida; si aún no ha terminado, Open WebUI lo descarga al arrancar y tarda más. El script te va informando: **no lo relances mientras arranca**.
 
 > Si usas el vLLM de otra persona (estaciones con 3-4 usuarios), lanza con su puerto: `VLLM_PORT=8000 bash ex3_1_start_openwebui.sh` (tu Open WebUI seguirá en **tu** `WEB_PORT`).
 
