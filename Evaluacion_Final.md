@@ -80,3 +80,10 @@ No hay que entregar nada: se comprueba durante el curso, con lo que ya has hecho
 ## Parte 3 — Reflexión (en el cierre del curso)
 
 Se comenta en voz alta al terminar: ¿cómo usarías la estación en tu centro durante el próximo trimestre? ¿Qué normas pondrías para su uso responsable?
+
+---
+
+## Después del curso
+
+- Al terminar se publica un **apéndice de extras** en el repositorio (`cd ~/edge_ai_training && git pull` → carpeta `extras/`), con material para seguir explorando la estación.
+- 
