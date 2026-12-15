@@ -39,6 +39,11 @@ done
 ADMIN_USER="${SUDO_USER:-root}"
 BASE=/srv/ia
 REPO_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
+# Propietario del terminal: si se abrió dentro de la sesión de un usuario del curso (por ejemplo,
+# con "su" desde su escritorio), al cerrar sus sesiones se cerraría también este script.
+TTY_NAME=$(ps -o tty= -p $$ 2>/dev/null | tr -d ' ')
+TTY_OWNER=""
+[[ -n "$TTY_NAME" && "$TTY_NAME" != "?" ]] && TTY_OWNER=$(stat -c %U "/dev/$TTY_NAME" 2>/dev/null || echo "")
 CONTAINER_PATTERN='^(vllm|open-webui|qwen4|vision|coder|autocomplete|embed|rerank|docling|mcpo)-|^(vllm-test|owui-test)$'
 IMAGES=(
     "${VLLM_IMAGE:-nvcr.io/nvidia/vllm:26.05-py3}"
@@ -58,6 +63,15 @@ for config in /home/*/.zgx_course; do
     uid=$(id -u "$user" 2>/dev/null || echo 0)
     [[ "$user" == "$ADMIN_USER" || "$user" == root || "$uid" -lt 1000 ]] && continue
     COURSE_USERS+=("$user")
+done
+for user in "${COURSE_USERS[@]}"; do
+    if [[ "$TTY_OWNER" == "$user" ]]; then
+        echo "❌ Este terminal pertenece a la sesión de '$user', un usuario del curso que se va a borrar:"
+        echo "   al cerrar sus sesiones se cerraría también este script a medio trabajo."
+        echo "   Cierra la sesión de '$user' y entra con la cuenta de administración (en el escritorio"
+        echo "   de la estación o por SSH); después, desde un terminal nuevo, repite el comando."
+        exit 1
+    fi
 done
 mapfile -t CONTAINERS < <(docker ps -a --format '{{.Names}}' 2>/dev/null | grep -E "$CONTAINER_PATTERN" || true)
 mapfile -t VOLUMES < <(docker volume ls --format '{{.Name}}' 2>/dev/null | grep -E '^open-webui-|^owui-test$' || true)

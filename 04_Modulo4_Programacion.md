@@ -184,22 +184,35 @@ Gracias por tu participación. Al terminar se publica en el repositorio un **ap�
 
 Si el centro no va a seguir usando lo que hemos montado, puedes devolver la estación al estado en que estaba antes del curso. Hazlo **una sola vez por estación**, de acuerdo con quien la comparte y con el responsable del equipo, porque borra el trabajo de **todos** los usuarios del curso.
 
-1. **Guarda lo que quieras conservar.** Desde tu portátil, copia tu carpeta de trabajo:
-   ```powershell
-   scp -r <tu_usuario>@192.168.1.101:~/trabajo .
-   ```
-   Y, si quieres, exporta tus conversaciones de Open WebUI (*Ajustes → Chats → Exportar*).
+1. **Guarda lo que quieras conservar** (tu carpeta `~/trabajo` y, si quieres, tus conversaciones de Open WebUI: *Ajustes → Chats → Exportar*):
+   - **Con portátil:** desde el portátil, copia tu carpeta de trabajo:
+     ```powershell
+     scp -r <tu_usuario>@192.168.1.101:~/trabajo .
+     ```
+   - **Delante de la estación (sin portátil):** conecta una memoria USB; aparece en la aplicación **Archivos** y puedes arrastrar la carpeta `trabajo` a ella. O desde un terminal:
+     ```bash
+     ls /media/$USER/                          # nombre de tu memoria USB
+     cp -r ~/trabajo "/media/$USER/<NOMBRE_USB>/"
+     ```
+     Antes de quitarla, pulsa el icono de expulsar en *Archivos*.
 2. **Para tus servicios** (con tu usuario):
    ```bash
    bash ~/trabajo/modulo2/stop_vllm.sh
    bash ~/trabajo/modulo3/stop_openwebui.sh
    hf auth logout
    ```
-3. **Limpia la estación** desde la cuenta de administración:
-   ```bash
-   ssh <cuenta_admin>@192.168.1.101
-   sudo bash ~/edge_ai_training/codigo/modulo1/cleanup_station.sh
-   ```
+3. **Limpia la estación** con la cuenta de administración:
+   - **Con portátil:**
+     ```bash
+     ssh <cuenta_admin>@192.168.1.101
+     sudo bash ~/edge_ai_training/codigo/modulo1/cleanup_station.sh
+     ```
+   - **Delante de la estación:** **cierra tu sesión** (menú de arriba a la derecha → *Cerrar sesión*) y entra en el escritorio con la **cuenta de administración**. Abre un terminal (`Ctrl+Alt+T`) y ejecuta:
+     ```bash
+     sudo bash ~/edge_ai_training/codigo/modulo1/cleanup_station.sh
+     ```
+     > ⚠️ No lo lances desde tu propia sesión cambiando de cuenta con `su`: el script cierra las sesiones de los usuarios del curso, incluida la tuya, y se cortaría a medias. Si lo detecta, se detiene y te avisa.
+
    El script **muestra todo lo que va a borrar** y pide escribir `BORRAR` para continuar:
 
    | Se borra | Detalle |
