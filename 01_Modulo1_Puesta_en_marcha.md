@@ -156,6 +156,31 @@ Prueba de nuevo `ssh ana@192.168.1.101`: ya **no debe pedir contraseña**.
 4. *File → Open Folder* → `/home/ana/trabajo` → OK.
 5. Abre una terminal integrada: *Terminal → New Terminal* (`Ctrl+ñ` o ``Ctrl+` ``). **Esa terminal está en la estación, con tu usuario.**
 
+> La estación es **ARM64** (`aarch64`), pero con Remote-SSH no tienes que hacer nada especial: VS Code detecta la arquitectura e instala en la estación su servidor para ARM64.
+
+#### ¿Trabajas sentado delante de la estación? VS Code en la ZGX Nano
+
+Si usas la estación directamente (con monitor, teclado y escritorio de Ubuntu) en lugar de tu portátil, instala VS Code **en la estación**. Se hace una vez por estación y necesita la cuenta de administración (`sudo`).
+
+**Opción A: a mano, desde la página de descargas**
+
+1. En el navegador de la estación, abre <https://code.visualstudio.com/download>.
+2. En la columna de **Linux**, bajo el icono de Debian/Ubuntu, pulsa **.deb → Arm64**.
+   > ⚠️ El botón grande ".deb" es para PCs **x64**: en la estación falla con *"package architecture (amd64) does not match system (arm64)"*. Tiene que ser el de **Arm64** (el fichero se llama `code_<versión>_arm64.deb`).
+3. Instálalo desde una terminal con la cuenta de administración:
+   ```bash
+   sudo apt install ~/Descargas/code_*_arm64.deb      # ~/Downloads si el escritorio está en inglés
+   ```
+   Si pregunta si añadir el repositorio de Microsoft, responde **Sí**: así VS Code se actualiza con el resto del sistema.
+
+**Opción B: con el script del curso** (hace lo mismo: descarga el `.deb` Arm64 y lo instala)
+
+```bash
+sudo bash ~/edge_ai_training/codigo/modulo1/install_vscode.sh
+```
+
+Después, con **tu usuario**: ábrelo desde el menú de aplicaciones (o `code ~/trabajo` en una terminal del escritorio), instala la extensión **Python** (`Ctrl+Shift+X`) y selecciona el intérprete `~/trabajo/.venv/bin/python`.
+
 ✅ **Comprobación:** tienes una terminal en la estación con **tu usuario** y `echo $SEAT` muestra tu puesto.
 
 ---

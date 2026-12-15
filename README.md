@@ -174,7 +174,7 @@ edge_ai_training/
 ├── 📄 00_Preparacion_Previa.md … 04_Modulo4_Programacion.md   guías de cada módulo
 ├── 📄 Referencia_Comandos.md · Solucion_de_Problemas.md · Evaluacion_Final.md
 ├── 📁 codigo/
-│   ├── modulo1/   crear usuario y puesto · descarga de modelos · diagnóstico · ejercicio 1.1
+│   ├── modulo1/   crear usuario y puesto · descarga de modelos · diagnóstico · VS Code en la estación · ejercicio 1.1
 │   ├── modulo2/   transformers · el servidor que no arranca · pruebas de la API · concurrencia
 │   ├── modulo3/   Open WebUI · plantillas de ejercicios · documentos de ejemplo para RAG
 │   ├── modulo4/   ejercicios 4.1 … 4.5 · data/

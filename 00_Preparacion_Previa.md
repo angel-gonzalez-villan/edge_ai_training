@@ -54,7 +54,9 @@ Pulsa **Enter** en todas las preguntas. Se crean dos ficheros en la carpeta `.ss
 2. Instala la extensión [Remote - SSH](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-ssh) (icono de extensiones, `Ctrl+Shift+X`, buscar "Remote - SSH" de Microsoft).
 3. Instala también la extensión **Python** (de Microsoft).
 
-Con Remote - SSH, VS Code se ejecuta en tu portátil pero **edita y ejecuta los ficheros directamente en la estación ZGX Nano**.
+Con Remote - SSH, VS Code se ejecuta en tu portátil pero **edita y ejecuta los ficheros directamente en la estación ZGX Nano**. Instálalo en tu portátil con el instalador normal de tu sistema: la estación es ARM64, pero la extensión se encarga de eso sola.
+
+> Si en el curso vas a trabajar sentado delante de la estación (con su monitor y teclado), VS Code se instala allí con el paquete **Arm64**: lo explica el módulo 1.
 
 ### A4. Navegador
 

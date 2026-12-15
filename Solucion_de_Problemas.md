@@ -13,6 +13,8 @@
 | `ssh: connect to host ... port 22: Connection timed out` | IP incorrecta, estación apagada o red que aísla los equipos | Comprueba la IP de la estación; `ping <IP>`; prueba desde el portátil de un compañero. Si nadie llega, avisa (Plan B: red alternativa) |
 | `Connection refused` | El servicio SSH no está activo en la estación | Avisa al formador (`sudo systemctl enable --now ssh`) |
 | `WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!` | Esa IP perteneció antes a otro equipo | `ssh-keygen -R <IP>` y vuelve a conectar |
+| `package architecture (amd64) does not match system (arm64)` al instalar VS Code en la estación | Has descargado el `.deb` para PCs x64 | Descarga el `.deb` **Arm64** de <https://code.visualstudio.com/download> o usa `sudo bash ~/edge_ai_training/codigo/modulo1/install_vscode.sh` |
+| VS Code en la estación: *"You are trying to start Visual Studio Code as a super user"* | Lo has abierto con `sudo` o desde la cuenta de administración | Ábrelo con **tu usuario**, sin `sudo` |
 | `Permission denied (publickey,password)` | Usuario o contraseña incorrectos | Entra con **tu** usuario (el que creaste en el módulo 1); la cuenta de administración solo sirve para crear usuarios. Revisa mayúsculas y la distribución del teclado |
 | `'ssh' no se reconoce como nombre de un cmdlet` | Falta el cliente OpenSSH en Windows | *Configuración → Aplicaciones → Características opcionales → Cliente OpenSSH* |
 | `ssh-copy-id: no se reconoce` | No existe en Windows | Usa la línea con `type ... \| ssh ...` del Módulo 1 |
