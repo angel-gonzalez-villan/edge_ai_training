@@ -180,5 +180,44 @@ Las herramientas (`list_students`, `student_grades`, `compute_average`) trabajan
 
 Gracias por tu participación. Al terminar se publica en el repositorio un **apéndice de extras** (`git pull` → carpeta `extras/`) para seguir explorando la estación.
 
+### Dejar la estación limpia (opcional)
 
+Si el centro no va a seguir usando lo que hemos montado, puedes devolver la estación al estado en que estaba antes del curso. Hazlo **una sola vez por estación**, de acuerdo con quien la comparte y con el responsable del equipo, porque borra el trabajo de **todos** los usuarios del curso.
 
+1. **Guarda lo que quieras conservar.** Desde tu portátil, copia tu carpeta de trabajo:
+   ```powershell
+   scp -r <tu_usuario>@192.168.1.101:~/trabajo .
+   ```
+   Y, si quieres, exporta tus conversaciones de Open WebUI (*Ajustes → Chats → Exportar*).
+2. **Para tus servicios** (con tu usuario):
+   ```bash
+   bash ~/trabajo/modulo2/stop_vllm.sh
+   bash ~/trabajo/modulo3/stop_openwebui.sh
+   hf auth logout
+   ```
+3. **Limpia la estación** desde la cuenta de administración:
+   ```bash
+   ssh <cuenta_admin>@192.168.1.101
+   sudo bash ~/edge_ai_training/codigo/modulo1/cleanup_station.sh
+   ```
+   El script **muestra todo lo que va a borrar** y pide escribir `BORRAR` para continuar:
+
+   | Se borra | Detalle |
+   |---|---|
+   | Contenedores y datos de Open WebUI | Los servidores del curso y de los extras, con sus usuarios y chats |
+   | Usuarios del curso | Los creados con `create_user.sh`, con sus carpetas (trabajo, entornos de Python, tokens, copias del repositorio) |
+   | Modelos y cachés | La carpeta compartida `/srv/ia` (modelos descargados, caché de pip, puestos) |
+   | Imágenes Docker del curso | vLLM, Open WebUI y las de los extras |
+   | Cortafuegos | Las reglas de los puertos 8000-8003 y 3000-3003 (SSH se mantiene) |
+
+   No toca la cuenta de administración, el grupo `docker` ni los paquetes básicos del sistema.
+4. **Último paso**, el repositorio de la cuenta de administración: `rm -rf ~/edge_ai_training`.
+
+| Variante | Comando |
+|---|---|
+| Borrar usuarios y servicios pero **conservar modelos e imágenes** (~40 GB; útil para repetir el curso) | `sudo bash ~/edge_ai_training/codigo/modulo1/cleanup_station.sh --keep-models` |
+| Desinstalar también **VS Code** de la estación (si se instaló con `install_vscode.sh`) | Añade `--remove-vscode` |
+
+---
+
+¿Te queda alguna duda una vez terminado el curso? Escríbeme a [angel.gonzalez-villan@hp.com](mailto:angel.gonzalez-villan@hp.com).

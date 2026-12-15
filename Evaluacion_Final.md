@@ -87,4 +87,4 @@ Se comenta en voz alta al terminar: ¿cómo usarías la estación en tu centro d
 
 - Si el centro no va a seguir usando la estación, se puede dejar **como estaba antes del curso** con `cleanup_station.sh` (ver el final del [módulo 4](04_Modulo4_Programacion.md#dejar-la-estación-limpia-opcional)).
 - Al terminar se publica un **apéndice de extras** en el repositorio (`cd ~/edge_ai_training && git pull` → carpeta `extras/`), con material para seguir explorando la estación.
-- 
+- ¿Te queda alguna duda una vez terminado el curso? Escríbeme a [angel.gonzalez-villan@hp.com](mailto:angel.gonzalez-villan@hp.com).
