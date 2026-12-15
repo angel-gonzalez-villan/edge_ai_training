@@ -8,6 +8,7 @@
 | Ver tu puesto y tus puertos | `echo $SEAT $VLLM_PORT $WEB_PORT` |
 | Cambiar de puesto | `bash ~/edge_ai_training/codigo/modulo1/configure_seat.sh <n>` y `source ~/.zgx_course` |
 | Instalar VS Code **en la estación** (ARM64; solo si trabajas delante de ella) | `sudo bash ~/edge_ai_training/codigo/modulo1/install_vscode.sh` o el `.deb` **Arm64** de code.visualstudio.com/download: `sudo apt install ./code_*_arm64.deb` |
+| Dejar la estación como antes del curso (al final, una vez por estación, desde la cuenta de administración) | `sudo bash ~/edge_ai_training/codigo/modulo1/cleanup_station.sh` (`--keep-models` conserva modelos e imágenes) |
 | Ver puestos ocupados | `ls /srv/ia/seats; cat /srv/ia/seats/*` |
 | Quién está conectado | `who` |
 

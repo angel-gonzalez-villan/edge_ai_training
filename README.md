@@ -174,7 +174,7 @@ edge_ai_training/
 ├── 📄 00_Preparacion_Previa.md … 04_Modulo4_Programacion.md   guías de cada módulo
 ├── 📄 Referencia_Comandos.md · Solucion_de_Problemas.md · Evaluacion_Final.md
 ├── 📁 codigo/
-│   ├── modulo1/   crear usuario y puesto · descarga de modelos · diagnóstico · VS Code en la estación · ejercicio 1.1
+│   ├── modulo1/   crear usuario y puesto · descarga de modelos · diagnóstico · VS Code en la estación · limpieza final · ejercicio 1.1
 │   ├── modulo2/   transformers · el servidor que no arranca · pruebas de la API · concurrencia
 │   ├── modulo3/   Open WebUI · plantillas de ejercicios · documentos de ejemplo para RAG
 │   ├── modulo4/   ejercicios 4.1 … 4.5 · data/
@@ -215,6 +215,12 @@ No. El IES Valle Verde, el proyecto «Raíces 2.0», los comentarios y las calif
 <summary><b>¿Puedo seguir usando esto después del curso?</b></summary>
 <br>
 Sí: el código está pensado como punto de partida. Copia los ejercicios a tu propia carpeta y adáptalos a tu materia o a tu centro.
+</details>
+
+<details>
+<summary><b>¿Cómo dejo la estación como estaba antes del curso?</b></summary>
+<br>
+Con <code>cleanup_station.sh</code>, desde la cuenta de administración: borra usuarios, servicios, modelos e imágenes del curso tras enseñar la lista y pedir confirmación. Instrucciones al final del <a href="04_Modulo4_Programacion.md#dejar-la-estación-limpia-opcional">módulo 4</a>.
 </details>
 
 ## 👤 Formador

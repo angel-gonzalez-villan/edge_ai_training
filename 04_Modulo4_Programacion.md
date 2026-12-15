@@ -181,3 +181,4 @@ Las herramientas (`list_students`, `student_grades`, `compute_average`) trabajan
 Gracias por tu participación. Al terminar se publica en el repositorio un **apéndice de extras** (`git pull` → carpeta `extras/`) para seguir explorando la estación.
 
 
+
