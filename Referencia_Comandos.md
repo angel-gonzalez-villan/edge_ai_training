@@ -95,7 +95,8 @@ source ~/.zgx_course                # recargar tu configuración de puesto
 |---|---|
 | `docker ps` | Contenedores en marcha (columna PORTS = puertos publicados) |
 | `docker ps -a` | También los parados |
-| `docker logs --tail 40 <nombre>` | Últimas líneas del registro (**aquí están los errores**) |
+| `docker logs <nombre> 2>&1 \| less` | Registro completo (**aquí están los errores**; `/Error` para buscar, `q` salir) |
+| `docker logs --tail 150 <nombre>` | Últimas 150 líneas del registro |
 | `docker logs -f <nombre>` | Registro en directo (`Ctrl+C` para dejar de mirar) |
 | `docker stop <nombre>` / `docker start <nombre>` | Parar / arrancar |
 | `docker rm -f <nombre>` | Parar y eliminar |
@@ -111,7 +112,7 @@ QUANTIZATION=fp8 bash ~/edge_ai_training/soluciones/modulo2/start_vllm.sh       
 MAX_CONTEXT=32768 bash ~/edge_ai_training/soluciones/modulo2/start_vllm.sh           # más contexto (misma memoria: 0.3)
 API_KEY=MiClave bash ~/edge_ai_training/soluciones/modulo2/start_vllm.sh           # exigir clave
 HF_HUB_OFFLINE=1 bash ~/edge_ai_training/soluciones/modulo2/start_vllm.sh          # sin Internet
-docker logs --tail 40 $VLLM_CONTAINER
+less ~/$VLLM_CONTAINER.log           # registro completo guardado por el script tras un fallo
 bash ~/trabajo/modulo2/stop_vllm.sh                                       # parar (solo el tuyo)
 ```
 

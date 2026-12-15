@@ -43,6 +43,25 @@ docker run -d --name "$CONTAINER" \
         --enable-auto-tool-choice --tool-call-parser hermes
 
 # ---------------- A partir de aquí NO hay errores: solo espera y avisa ----------------
+# Informe de fallo: vLLM escribe primero la CAUSA real y después una larga cadena de trazas de sus
+# procesos internos, terminando con un mensaje genérico ("Engine core initialization failed.
+# See root cause above"). Por eso no basta con las últimas líneas: se listan los errores en orden
+# (la causa suele ser el primero con tipo) y se guarda el registro completo en un fichero.
+show_failure() {
+    local log_file="$HOME/${CONTAINER}.log"
+    docker logs "$CONTAINER" > "$log_file" 2>&1 || true
+    echo
+    echo "❌ $1"
+    echo "── Errores, en orden: la causa suele ser el PRIMERO con tipo (ValueError, RuntimeError...) ──"
+    grep -E '[A-Za-z]+(Error|Exception)\b|Error:|error:|ERROR' "$log_file" \
+        | sed -E 's/^\([^)]*\) +//; s/^(ERROR|WARNING|INFO) [0-9-]+ [0-9:.]+ \[[^]]*\] //' \
+        | grep -vE '^\s*$|^\s*Traceback|^\s+File "' | awk '!seen[$0]++' | head -n 12 | cut -c1-240 | sed 's/^/   /'
+    echo "── Final del registro ─────────────────────────────────────────────────────────"
+    tail -n 25 "$log_file" | cut -c1-240 | sed 's/^/   /'
+    echo "───────────────────────────────────────────────────────────────────────────────"
+    echo "Registro COMPLETO ($(wc -l < "$log_file") líneas) guardado en: $log_file"
+    echo "   Léelo con:  less $log_file    (escribe /Error y Enter para buscar; n = siguiente; q = salir)"
+}
 echo "Esperando a que el servidor esté listo. Detalle con: docker logs -f $CONTAINER"
 for attempt in $(seq 1 90); do
     if curl -sf "http://localhost:${PORT}/health" >/dev/null 2>&1; then
@@ -52,9 +71,7 @@ for attempt in $(seq 1 90); do
         exit 0
     fi
     if [[ "$(docker inspect -f '{{.State.Running}}' "$CONTAINER" 2>/dev/null)" != "true" ]]; then
-        echo
-        echo "❌ El contenedor se ha detenido. Últimas líneas del registro (busca 'Error'):"
-        docker logs --tail 40 "$CONTAINER" 2>&1
+        show_failure "El contenedor se ha detenido."
         exit 1
     fi
     if (( attempt > 6 )) && docker logs "$CONTAINER" 2>&1 | grep -q "Application startup complete"; then
@@ -66,5 +83,5 @@ for attempt in $(seq 1 90); do
     sleep 10
 done
 
-echo "❌ Tiempo de espera agotado (15 min). Revisa: docker logs --tail 80 $CONTAINER"
+show_failure "Tiempo de espera agotado (15 min): el servidor no ha llegado a estar listo."
 exit 1

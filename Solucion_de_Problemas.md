@@ -1,6 +1,6 @@
 # Solución de problemas
 
-> Busca el mensaje de error con `Ctrl+F`. Si tu problema no está aquí: **lee las últimas líneas del registro** (`docker logs --tail 40 <contenedor>` o la salida de tu script) y pide ayuda.
+> Busca el mensaje de error con `Ctrl+F`. Si tu problema no está aquí: **lee el registro** (`docker logs <contenedor> 2>&1 | less` o la salida de tu script) y pide ayuda. En vLLM, la causa es el **primer** error con tipo (`ValueError`, `RuntimeError`…), no la última línea, que suele decir *"See root cause above"*.
 
 **Índice:** [Conexión](#1-conexión-ssh-y-vs-code) · [Python y PyTorch](#2-python-y-pytorch) · [Hugging Face](#3-hugging-face) · [Docker](#4-docker) · [vLLM](#5-vllm) · [Open WebUI](#6-open-webui) · [Windows / portátil](#7-windows-y-el-portátil) · [Scripts](#8-scripts-sh) · [Memoria](#9-memoria-de-la-estación) · [Usuarios y puertos](#10-usuarios-puestos-y-puertos-estación-compartida) · [Repositorio git](#11-repositorio-del-curso-git)
 
@@ -77,7 +77,7 @@ cd trabajo/modulo2 && python ex2_1_transformers.py
 
 ## 5. vLLM
 
-| Síntoma (en `docker logs --tail 40 $VLLM_CONTAINER`) | Causa probable | Solución |
+| Síntoma (en los errores que lista el script o en `less ~/$VLLM_CONTAINER.log`) | Causa probable | Solución |
 |---|---|---|
 | *"Free memory on device (...) is less than desired GPU memory utilization"* | Otro proceso ocupa memoria **o** la caché de disco de Linux no se ha liberado | `docker ps` (¿cuántos servidores hay?); cierra scripts de Python; pide al formador `sudo sh -c 'sync; echo 3 > /proc/sys/vm/drop_caches'`; o baja `GPU_MEM=0.25` |
 | *"User-specified max_model_len (...) is greater than the derived max_model_len"* | Contexto mayor que el que admite el modelo | Baja `MAX_CONTEXT` (Qwen2.5-7B admite hasta 32768) |

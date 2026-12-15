@@ -96,7 +96,8 @@ Ahora vamos a desplegar un modelo más grande (**Qwen2.5-7B-Instruct**) como **s
 | `-p 8001:8000` | Publicar el puerto: `puerto_estación:puerto_contenedor` (el de la izquierda es **el de tu puesto**) |
 | `-v carpeta_estación:carpeta_contenedor` | Compartir una carpeta (p. ej. los modelos descargados) |
 | `docker ps` | Contenedores en marcha **de todos los usuarios** (mira NAMES y PORTS) |
-| `docker logs --tail 40 $VLLM_CONTAINER` | Últimas 40 líneas del registro de **tu** servidor |
+| `docker logs $VLLM_CONTAINER 2>&1 \| less` | Registro **completo** de **tu** servidor (`/Error` + Enter para buscar, `n` siguiente, `q` salir) |
+| `docker logs --tail 150 $VLLM_CONTAINER` | Últimas 150 líneas |
 | `docker logs -f $VLLM_CONTAINER` | Registro en directo (`Ctrl+C` para dejar de mirar; el contenedor sigue) |
 | `docker rm -f $VLLM_CONTAINER` | Parar y eliminar **tu** contenedor |
 
@@ -109,12 +110,13 @@ El script `ex2_2_start_vllm_broken.sh` tiene **4 errores**. Ejecútalo; lee los 
 ```bash
 cd ~/trabajo/modulo2
 bash ex2_2_start_vllm_broken.sh
-docker logs --tail 40 $VLLM_CONTAINER        # cuando falle, lee aquí
+# Si falla, el script muestra los errores encontrados y guarda el registro completo en ~/vllm-<tu_usuario>.log
+less ~/$VLLM_CONTAINER.log                  # leerlo entero (/Error para buscar, q para salir)
 ```
 
 Apunta cada error que encuentres: **síntoma → causa → solución**. Así será más fácil resolverlo si vuelve a aparecer.
 
-> 🔎 **Cómo leer un registro de errores:** ve al **final**; busca la última línea que contenga `Error`; lee la frase completa (en inglés suele decir exactamente qué pasa); las líneas de `Traceback` intermedias suelen ser secundarias.
+> 🔎 **Cómo leer un registro de errores de vLLM:** el **final** del registro suele ser un mensaje genérico (*"Engine core initialization failed. See root cause above"*: "mira la causa más arriba") precedido de muchas líneas de `Traceback` y `File "..."`, que son secundarias. La **causa** está **antes**: busca el **primer** error con tipo (`ValueError`, `RuntimeError`, `OSError`…) y lee la frase completa; en inglés suele decir exactamente qué pasa. El script ya te lista esos errores en orden cuando falla.
 
 > 💡 Cuando se publique la solución, tendrás la versión correcta en `~/edge_ai_training/soluciones/modulo2/start_vllm.sh`. A partir de ahí es la que usaremos para lanzar vLLM (usa automáticamente tu puerto y tu contenedor):
 > ```bash
@@ -215,6 +217,6 @@ Haz a todos los modelos **la misma pregunta difícil** (p. ej. un problema de l�
   ```bash
   bash ~/edge_ai_training/soluciones/modulo2/start_vllm.sh     # lanzar
   bash ~/trabajo/modulo2/stop_vllm.sh                  # parar
-  docker logs --tail 40 $VLLM_CONTAINER                # mirar el registro
+  less ~/$VLLM_CONTAINER.log                           # registro completo tras un fallo
   ```
 - La API es **compatible con OpenAI**: `http://<IP>:<tu_puerto>/v1`.

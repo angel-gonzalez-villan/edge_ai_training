@@ -32,7 +32,7 @@
 
 - a) `docker ps`
 - b) `docker images`
-- c) `docker logs --tail 40 <nombre>`
+- c) `docker logs <nombre>`
 
 **6.** ¿Qué efecto tiene poner `temperature = 0`?
 
