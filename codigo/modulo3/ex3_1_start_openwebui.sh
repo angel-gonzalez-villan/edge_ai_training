@@ -35,19 +35,6 @@ fi
 
 docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
 
-# Modelo de embeddings (lo usa Open WebUI para consultar documentos). Se comparte con la caché
-# de modelos de la estación: así no lo descarga cada contenedor por su cuenta.
-EMBEDDING_MODEL="sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
-HUB="${HF_HUB_CACHE:-$HOME/.cache/huggingface/hub}"
-mkdir -p "$HUB"
-if ls "$HUB/models--${EMBEDDING_MODEL//\//--}"/snapshots/*/model.safetensors >/dev/null 2>&1; then
-    OFFLINE_MODE=true      # ya está en la estación: Open WebUI arranca sin conectarse a Hugging Face
-else
-    OFFLINE_MODE=false
-    echo "⚠️  El modelo de embeddings aún no está en la estación: Open WebUI lo descargará al arrancar (~0,5 GB)."
-    echo "   Lo descarga también download_models.sh:  bash ~/edge_ai_training/codigo/modulo1/download_models.sh --status"
-fi
-
 docker run -d --name "$CONTAINER" \
     -p "${WEB_PORT}:8080" \
     --add-host=host.docker.internal:host-gateway \
@@ -55,15 +42,13 @@ docker run -d --name "$CONTAINER" \
     -e OPENAI_API_KEY="$VLLM_KEY" \
     -e ENABLE_OLLAMA_API=false \
     -e WEBUI_NAME="IA Local ZGX Nano ($USER)" \
-    -e RAG_EMBEDDING_MODEL="$EMBEDDING_MODEL" \
-    -e RAG_EMBEDDING_MODEL_AUTO_UPDATE=false \
-    -e OFFLINE_MODE="$OFFLINE_MODE" \
+    -e RAG_EMBEDDING_MODEL="sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2" \
     -v "${CONTAINER}:/app/backend/data" \
-    -v "$HUB:/app/backend/data/cache/embedding/models" \
     --restart unless-stopped \
     "$IMAGE"
 
-echo "Open WebUI arrancando (la primera vez puede tardar varios minutos; puedes seguir leyendo la guía)..."
+# La primera vez Open WebUI descarga su modelo de embeddings (búsqueda en documentos): tarda más
+echo "Open WebUI arrancando (la primera vez descarga su modelo para documentos y puede tardar varios minutos)..."
 for attempt in $(seq 1 120); do      # hasta 10 minutos
     if curl -sf "http://localhost:${WEB_PORT}/health" >/dev/null 2>&1; then
         echo "✅ Abre en tu navegador:  http://$(hostname -I | awk '{print $1}'):${WEB_PORT}"

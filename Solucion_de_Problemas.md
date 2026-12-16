@@ -100,8 +100,8 @@ cd trabajo/modulo2 && python ex2_1_transformers.py
 | Nadie recuerda la contraseña de administración | — | `bash stop_openwebui.sh --delete` y empezar de nuevo (se pierden chats y documentos) |
 | La página no carga desde el portátil (pero `curl localhost:$WEB_PORT` funciona en la estación) | La red bloquea ese puerto (¿solo se abrió el 3000 y tú usas el 3001?) | Túnel con tu puerto: `ssh -L 3001:localhost:3001 <usuario>@<IP>` y abre `http://localhost:3001` |
 | Error o espera larga al subir un documento | Descargando el modelo de *embeddings* (primera vez, necesita Internet) | `docker logs -f $WEB_CONTAINER` y espera |
-| `ex3_1_start_openwebui.sh` dice *"sigue arrancando en segundo plano"* | El primer arranque es lento (sobre todo si el modelo de *embeddings* aún no estaba en la estación) | No lo relances: espera y comprueba con `curl -s localhost:$WEB_PORT/health`. Mira el estado de la descarga con `download_models.sh --status` |
-| `ex3_1_start_openwebui.sh` dice *"se reinicia una y otra vez"* | Open WebUI falla al arrancar (a menudo, descarga del modelo de *embeddings* interrumpida por la red) | Espera a que `download_models.sh --status` marque el modelo de *embeddings* como ✅ completo y relanza el script: arrancará sin conectarse a Hugging Face |
+| `ex3_1_start_openwebui.sh` dice *"sigue arrancando en segundo plano"* | El primer arranque es lento: Open WebUI está descargando su modelo de *embeddings* | No lo relances: espera y comprueba con `curl -s localhost:$WEB_PORT/health`. El progreso, en `docker logs -f $WEB_CONTAINER` |
+| `ex3_1_start_openwebui.sh` dice *"se reinicia una y otra vez"* | Open WebUI falla al arrancar (a menudo, descarga del modelo de *embeddings* interrumpida por la red) | Mira el registro (`docker logs --tail 30 $WEB_CONTAINER`). Si es la red, espera un poco y relanza el script: la descarga continúa donde se quedó |
 | El modelo ignora el documento | El documento no está adjunto al chat | Adjunta el fichero o selecciona la colección con `#` antes de preguntar |
 | Error de contexto máximo en una conversación larga | Demasiado historial o documentos | Chat nuevo; o relanzar vLLM con `MAX_CONTEXT=32768` |
 
