@@ -9,8 +9,9 @@ Material para seguir explorando la estación después del curso. Cada extra es *
 | 🧑‍💻 [**Asistente de programación**](code_assistant/README.md) | Chat sobre tu código y autocompletado en VS Code con la extensión Continue, sin que el código salga del centro | ~48 GB |
 | 📚 [**Un RAG mejor**](better_rag/README.md) | Embeddings y *reranking* de más calidad y Docling para PDF, tablas y escaneos en Open WebUI | ~13 GB |
 | 🔌 [**Agentes con MCP**](mcp/README.md) | Publicar herramientas una vez y usarlas desde Open WebUI, Python o VS Code | Mínima |
+| 🎓 [**Entrenamiento y ajuste fino**](fine_tuning/README.md) | Cuándo merece la pena ajustar un modelo, qué cabe en 128 GB (LoRA, QLoRA) y guías para hacerlo en el GB10 | Variable (la estación entera mientras entrena) |
 | 🔗 [**Unir dos estaciones**](two_stations/README.md) | Repartir un modelo entre dos ZGX Nano para servir modelos de más de 128 GB | Dos estaciones enteras |
-| 🧭 [**Para seguir aprendiendo**](#para-seguir-aprendiendo) | Guías oficiales de NVIDIA y llm-d | — |
+| 🧭 [**Para seguir aprendiendo**](#para-seguir-aprendiendo) | Comparativas de modelos, guías oficiales de NVIDIA y llm-d | — |
 
 > [!TIP]
 > La memoria de la estación es **compartida**: antes de lanzar un extra, mira lo que hay en marcha (`docker ps`, `free -h`) y para lo que no uses. Casi todos los extras usan **tu puerto del curso**, así que Open WebUI y tus scripts los encuentran sin cambiar nada.
@@ -23,6 +24,14 @@ cd ~/edge_ai_training && git pull        # para tener los extras más recientes
 
 ## Para seguir aprendiendo
 
+### Comparar y elegir modelos
+
+Salen modelos nuevos casi cada semana. Para saber cuáles merecen la pena, **[Artificial Analysis — LLM Leaderboard](https://artificialanalysis.ai/leaderboards/models)** compara modelos de OpenAI, Anthropic, Google, Meta, Qwen, Mistral y otros en **calidad** (un índice que combina muchas pruebas), **velocidad**, **precio** y **contexto**.
+
+- Filtra por **modelos de pesos abiertos** (*open weights*): son los que se pueden descargar y ejecutar en la estación.
+- La velocidad y el precio que muestra son los de **proveedores en la nube**, no los de la ZGX Nano. Para estimar la velocidad aquí, usa la regla del ejercicio 2.0: **273 GB/s ÷ GB que se leen por token**.
+- Antes de desplegar un modelo, comprueba su **tamaño** (¿cabe en 128 GB, y con qué cuantización?) y su **licencia** en la ficha de Hugging Face, como en el módulo 2.
+
 ### Guías oficiales de NVIDIA (DGX Spark)
 
 La HP ZGX Nano usa el mismo chip **GB10** que la NVIDIA DGX Spark, así que sus guías paso a paso (*playbooks*) sirven tal cual: **[build.nvidia.com/spark](https://build.nvidia.com/spark)** (código en [github.com/NVIDIA/dgx-spark-playbooks](https://github.com/NVIDIA/dgx-spark-playbooks)). Algunas especialmente útiles después del curso:
@@ -34,7 +43,7 @@ La HP ZGX Nano usa el mismo chip **GB10** que la NVIDIA DGX Spark, así que sus 
 | Chat | [Open WebUI](https://build.nvidia.com/spark/open-webui) | Open WebUI con Ollama (alternativa a vLLM, más sencilla para un solo usuario) |
 | Imágenes | [ComfyUI](https://build.nvidia.com/spark/comfy-ui) | Generar imágenes con modelos abiertos (revisa las licencias de cada modelo) |
 | Visión | [Multi-modal inference](https://build.nvidia.com/spark/multi-modal-inference) · [Live VLM WebUI](https://build.nvidia.com/spark/live-vlm-webui) | Modelos de visión, también con la cámara en tiempo real |
-| Ajuste fino | [Unsloth](https://build.nvidia.com/spark/unsloth) · [LLaMA Factory](https://build.nvidia.com/spark/llama-factory) | Adaptar un modelo a vuestros textos con LoRA |
+| Ajuste fino | [Unsloth](https://build.nvidia.com/spark/unsloth) · [LLaMA Factory](https://build.nvidia.com/spark/llama-factory) | Adaptar un modelo a vuestros textos con LoRA (más guías en el extra [Entrenamiento y ajuste fino](fine_tuning/README.md)) |
 | Programación | [Vibe coding](https://build.nvidia.com/spark/vibe-coding) | Asistente en VS Code con Continue (con Ollama; nuestro extra usa vLLM) |
 | Documentos y agentes | [RAG en AI Workbench](https://build.nvidia.com/spark/rag-ai-workbench) · [Texto a grafo de conocimiento](https://build.nvidia.com/spark/txt2kg) · [Chatbot multiagente](https://build.nvidia.com/spark/multi-agent-chatbot) | RAG y agentes más elaborados |
 | Varias estaciones | [Connect two Sparks](https://build.nvidia.com/spark/connect-two-sparks) · [NCCL](https://build.nvidia.com/spark/nccl) | La base de nuestro extra [Unir dos estaciones](two_stations/README.md) |
