@@ -48,8 +48,12 @@ if (( $(printf '%s' "$OTHERS" | grep -c . || true) >= MAX_SERVERS )) && [[ "${FO
     printf '%s\n' "$OTHERS" | sed 's/^/   /'
     exit 1
 fi
+# ¿Responde ya algún servicio en ese puerto? (p. ej. un despliegue de Kubernetes que no sale en docker ps)
+if curl -s -m 3 -o /dev/null "http://localhost:${PORT}/" 2>/dev/null; then
+    echo "❌ Ya hay un servicio respondiendo en el puerto $PORT. Páralo o usa otro puerto:  PORT=8005 bash $0"
+    exit 1
+fi
 mkdir -p "$HF_HUB"
-
 extra_args=()
 [[ -n "$API_KEY" ]] && extra_args+=(--api-key "$API_KEY")
 
@@ -85,6 +89,11 @@ show_failure() {
 
 echo "Esperando a que el servidor esté listo (la primera vez descarga ~16 GB). Detalle: docker logs -f $CONTAINER"
 for attempt in $(seq 1 120); do
+    # Primero, que el contenedor siga vivo: si se ha caído, lo que responda en el puerto no es suyo
+    if [[ "$(docker inspect -f '{{.State.Running}}' "$CONTAINER" 2>/dev/null)" != "true" ]]; then
+        show_failure "El contenedor se ha detenido."
+        exit 1
+    fi
     if curl -sf "http://localhost:${PORT}/health" >/dev/null 2>&1; then
         echo
         echo "✅ Modelo de visión listo en http://$(hostname -I | awk '{print $1}'):${PORT}/v1"

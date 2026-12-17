@@ -96,6 +96,7 @@ show_failure() {   # $1 contenedor: lista los errores en orden y guarda el regis
 
 wait_ready() {   # $1 contenedor, $2 puerto
     for attempt in $(seq 1 120); do
+        [[ "$(docker inspect -f '{{.State.Running}}' "$1" 2>/dev/null)" == "true" ]] || { show_failure "$1"; return 1; }
         curl -sf "http://localhost:$2/health" >/dev/null 2>&1 && { echo "✅ $1 listo (puerto $2)"; return 0; }
         if [[ "$(docker inspect -f '{{.State.Running}}' "$1" 2>/dev/null)" != "true" ]]; then
             show_failure "$1"

@@ -56,8 +56,12 @@ if docker ps --format '{{.Names}} {{.Ports}}' | grep -E -q ":${PORT}->" || ss -l
     echo "❌ El puerto $PORT ya está en uso. Elige otro:  PORT=8005 bash $0"
     exit 1
 fi
+# ¿Responde ya algún servicio en ese puerto? (p. ej. un despliegue de Kubernetes que no sale en docker ps)
+if curl -s -m 3 -o /dev/null "http://localhost:${PORT}/" 2>/dev/null; then
+    echo "❌ Ya hay un servicio respondiendo en el puerto $PORT. Páralo o usa otro puerto:  PORT=8005 bash $0"
+    exit 1
+fi
 mkdir -p "$HF_HUB"
-
 vllm_args=(
     "$MODEL"
     --host 0.0.0.0
@@ -124,6 +128,11 @@ show_failure() {
 # --- Esperar a que esté listo (la primera vez: descarga + compilación, puede pasar de 20 min) ---
 echo "Esperando a que el servidor esté listo. Detalle: docker logs -f $CONTAINER"
 for attempt in $(seq 1 240); do
+    # Primero, que el contenedor siga vivo: si se ha caído, lo que responda en el puerto no es suyo
+    if [[ "$(docker inspect -f '{{.State.Running}}' "$CONTAINER" 2>/dev/null)" != "true" ]]; then
+        show_failure "El contenedor se ha detenido."
+        exit 1
+    fi
     if curl -sf "http://localhost:${PORT}/health" >/dev/null 2>&1; then
         IP=$(hostname -I | awk '{print $1}')
         echo
