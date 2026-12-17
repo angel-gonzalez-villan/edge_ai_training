@@ -9,6 +9,7 @@
 # Cambiar parámetros sin editar el fichero (variables de entorno):
 #   MODEL=Qwen/Qwen2.5-3B-Instruct bash start_vllm.sh       # otro modelo
 #   QUANTIZATION=fp8 bash start_vllm.sh                      # cuantizar al vuelo a FP8
+#   ENFORCE_EAGER=1 bash start_vllm.sh                       # sin compilar (arranca antes, genera algo más lento)
 #   API_KEY=claveSecreta bash start_vllm.sh                  # exigir clave de acceso
 #   HF_HUB_OFFLINE=1 bash start_vllm.sh                      # sin Internet (modelo ya descargado)
 #
@@ -27,6 +28,7 @@ GPU_MEM="${GPU_MEM:-0.3}"                                      # fracción de lo
 MAX_CONTEXT="${MAX_CONTEXT:-16384}"                            # tokens máximos (prompt + respuesta)
 QUANTIZATION="${QUANTIZATION:-}"                               # vacío = sin cuantizar; "fp8" = FP8 al vuelo
 API_KEY="${API_KEY:-}"                                         # vacío = sin clave
+ENFORCE_EAGER="${ENFORCE_EAGER:-0}"                            # 1 = sin torch.compile ni CUDA graphs (plan B)
 TOOL_PARSER="${TOOL_PARSER-hermes}"                            # para el agente del módulo 4 (vacío = desactivar)
 HF_HUB="${HF_HUB_CACHE:-$HOME/.cache/huggingface/hub}"         # modelos descargados (compartidos)
 TOKEN="${HF_TOKEN:-$(cat "$HOME/.cache/huggingface/token" 2>/dev/null || true)}"   # tu token (si hiciste hf auth login)
@@ -34,6 +36,12 @@ MAX_SERVERS="${MAX_SERVERS:-2}"
 
 extra_args=()
 if [[ -n "$QUANTIZATION" ]]; then extra_args+=(--quantization "$QUANTIZATION"); fi
+if [[ "$ENFORCE_EAGER" == "1" ]]; then extra_args+=(--enforce-eager); fi
+# Fallo conocido de PyTorch en esta imagen (pytorch/pytorch#180911): con cuantización al vuelo, al
+# guardar la caché de compilación da "PicklingError: Can't pickle <function launcher>". Se compila
+# igual, pero sin guardar la caché (cada arranque tarda ~1 minuto más).
+cache_env=()
+if [[ -n "$QUANTIZATION" ]]; then cache_env=(-e VLLM_DISABLE_COMPILE_CACHE=1 -e TORCHINDUCTOR_AUTOGRAD_CACHE=0); fi
 if [[ -n "$API_KEY" ]]; then extra_args+=(--api-key "$API_KEY"); fi
 if [[ -n "$TOOL_PARSER" ]]; then extra_args+=(--enable-auto-tool-choice --tool-call-parser "$TOOL_PARSER"); fi
 
@@ -92,13 +100,14 @@ if (( NUM_OTHERS >= MAX_SERVERS )) && [[ "${FORCE:-0}" != "1" ]]; then
     exit 1
 fi
 
-echo "Lanzando $MODEL en el puerto $PORT como '$CONTAINER' (memoria=$GPU_MEM, contexto=$MAX_CONTEXT, cuantización=${QUANTIZATION:-ninguna})"
+echo "Lanzando $MODEL en el puerto $PORT como '$CONTAINER' (memoria=$GPU_MEM, contexto=$MAX_CONTEXT, cuantización=${QUANTIZATION:-ninguna}$([[ "$ENFORCE_EAGER" == 1 ]] && echo ", sin compilar"))"
 docker run -d --name "$CONTAINER" \
     --gpus all \
     --ipc=host \
     -p "${PORT}:8000" \
     -e HF_TOKEN="$TOKEN" \
     -e HF_HUB_OFFLINE="${HF_HUB_OFFLINE:-0}" \
+    "${cache_env[@]}" \
     -v "${HF_HUB}:/root/.cache/huggingface/hub" \
     "$IMAGE" \
     vllm serve "$MODEL" \
@@ -135,6 +144,12 @@ for attempt in $(seq 1 90); do
     # Primero, que TU contenedor siga vivo (si se ha caído, lo que responda en el puerto no es tuyo)
     if [[ "$(docker inspect -f '{{.State.Running}}' "$CONTAINER" 2>/dev/null)" != "true" ]]; then
         show_failure "El contenedor se ha detenido."
+        exit 1
+    fi
+    # A veces el motor falla pero el proceso principal tarda en salir: se detecta en el registro
+    if docker logs "$CONTAINER" 2>&1 | grep -q "Engine core initialization failed"; then
+        show_failure "vLLM no ha podido arrancar el motor del modelo."
+        docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
         exit 1
     fi
     if curl -sf "http://localhost:${PORT}/health" >/dev/null 2>&1; then
