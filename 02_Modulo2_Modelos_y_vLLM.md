@@ -203,6 +203,8 @@ MODEL=Qwen/Qwen2.5-3B-Instruct bash ~/edge_ai_training/soluciones/modulo2/start_
 TOOL_PARSER= MODEL=google/gemma-3-1b-it bash ~/edge_ai_training/soluciones/modulo2/start_vllm.sh
 ```
 
+> La cuantización al vuelo tarda algo más en arrancar: vLLM convierte los pesos a FP8 y compila el modelo de nuevo en cada arranque. Si aun así falla, prueba sin compilar: `ENFORCE_EAGER=1 QUANTIZATION=fp8 bash ~/edge_ai_training/soluciones/modulo2/start_vllm.sh` (arranca antes, pero genera algo más lento).
+
 Haz a todos los modelos **la misma pregunta difícil** (p. ej. un problema de lógica) y compara **velocidad vs. calidad**. Comparar resultados con tu compañero/a ayuda mucho.
 
 > ⚠️ **Al terminar**, tu servidor debe volver a servir `Qwen/Qwen2.5-7B-Instruct` (en BF16 o FP8): lo necesitan los módulos 3 y 4.

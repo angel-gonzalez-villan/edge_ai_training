@@ -76,6 +76,10 @@ for attempt in $(seq 1 90); do
         show_failure "El contenedor se ha detenido."
         exit 1
     fi
+    if docker logs "$CONTAINER" 2>&1 | grep -q "Engine core initialization failed"; then
+        show_failure "vLLM no ha podido arrancar el motor del modelo."
+        exit 1
+    fi
     if curl -sf "http://localhost:${PORT}/health" >/dev/null 2>&1; then
         MODELS_JSON=$(curl -s "http://localhost:${PORT}/v1/models")
         if ! grep -qF "\"$MODEL\"" <<< "$MODELS_JSON"; then
