@@ -29,6 +29,13 @@ HF_HUB="${HF_HUB_CACHE:-$HOME/.cache/huggingface/hub}"
 
 docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
 
+# (Comprobación, sin errores) ¿Responde ya otro servicio en tu puerto? Por ejemplo, un servidor
+# de Kubernetes que no aparece en docker ps. Si es así, el resto del ejercicio no tendría sentido.
+if curl -s -m 3 -o /dev/null "http://localhost:${PORT}/" 2>/dev/null; then
+    echo "❌ Ya hay otro servicio respondiendo en el puerto $PORT. Avisa al formador (o usa VLLM_PORT=8005)."
+    exit 1
+fi
+
 echo "Lanzando $MODEL ..."
 docker run -d --name "$CONTAINER" \
     --ipc=host \
@@ -64,15 +71,22 @@ show_failure() {
 }
 echo "Esperando a que el servidor esté listo. Detalle con: docker logs -f $CONTAINER"
 for attempt in $(seq 1 90); do
-    if curl -sf "http://localhost:${PORT}/health" >/dev/null 2>&1; then
-        echo
-        echo "✅ Servidor listo en http://$(hostname -I | awk '{print $1}'):${PORT}/v1"
-        curl -s "http://localhost:${PORT}/v1/models" | python3 -m json.tool
-        exit 0
-    fi
+    # Primero, que TU contenedor siga vivo (si se ha caído, lo que responda en el puerto no es tuyo)
     if [[ "$(docker inspect -f '{{.State.Running}}' "$CONTAINER" 2>/dev/null)" != "true" ]]; then
         show_failure "El contenedor se ha detenido."
         exit 1
+    fi
+    if curl -sf "http://localhost:${PORT}/health" >/dev/null 2>&1; then
+        MODELS_JSON=$(curl -s "http://localhost:${PORT}/v1/models")
+        if ! grep -qF "\"$MODEL\"" <<< "$MODELS_JSON"; then
+            echo
+            echo "❌ En el puerto $PORT responde OTRO servidor, no el tuyo. Avisa al formador."
+            exit 1
+        fi
+        echo
+        echo "✅ Servidor listo en http://$(hostname -I | awk '{print $1}'):${PORT}/v1"
+        python3 -m json.tool <<< "$MODELS_JSON"
+        exit 0
     fi
     if (( attempt > 6 )) && docker logs "$CONTAINER" 2>&1 | grep -q "Application startup complete"; then
         echo

@@ -79,6 +79,8 @@ cd trabajo/modulo2 && python ex2_1_transformers.py
 
 | Síntoma (en los errores que lista el script o en `less ~/$VLLM_CONTAINER.log`) | Causa probable | Solución |
 |---|---|---|
+| *"Ya hay un servicio respondiendo en el puerto ..."* (aviso del script) | Otro servidor usa tu puerto aunque no aparezca en `docker ps` (por ejemplo, un servicio de Kubernetes de la estación) | Avisa al formador; mientras, usa otro puerto: `VLLM_PORT=8005 bash ...start_vllm.sh` |
+| *"No hay memoria suficiente: vLLM necesita ~N GB"* (aviso del script) o *"Free memory on device ... is less than desired GPU memory utilization"* | Otros servidores o programas ocupan la memoria compartida | `free -h` y `docker ps`: para lo que no uses, o pide menos con `GPU_MEM=0.2` |
 | *"Free memory on device (...) is less than desired GPU memory utilization"* | Otro proceso ocupa memoria **o** la caché de disco de Linux no se ha liberado | `docker ps` (¿cuántos servidores hay?); cierra scripts de Python; pide al formador `sudo sh -c 'sync; echo 3 > /proc/sys/vm/drop_caches'`; o baja `GPU_MEM=0.25` |
 | *"User-specified max_model_len (...) is greater than the derived max_model_len"* | Contexto mayor que el que admite el modelo | Baja `MAX_CONTEXT` (Qwen2.5-7B admite hasta 32768) |
 | *"... KV cache is needed, which is larger than the available KV cache memory"* | No cabe el contexto pedido en la memoria reservada | Sube `GPU_MEM` (con cuidado) o baja `MAX_CONTEXT` |
