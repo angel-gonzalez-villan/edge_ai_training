@@ -57,6 +57,29 @@ if ss -ltnH "sport = :${PORT}" 2>/dev/null | grep -q .; then
     echo "❌ El puerto $PORT lo está usando otro programa de la estación (ss -ltnp | grep :$PORT)."
     exit 1
 fi
+# ¿Responde ya algún servicio en ese puerto? Detecta lo que no se ve con docker ps ni con ss,
+# por ejemplo un servicio de Kubernetes (llm-d) que redirige el puerto con reglas de red.
+if curl -s -m 3 -o /dev/null "http://localhost:${PORT}/" 2>/dev/null; then
+    echo "❌ Ya hay un servicio respondiendo en el puerto $PORT (no es un contenedor tuyo):"
+    curl -s -m 3 "http://localhost:${PORT}/v1/models" 2>/dev/null \
+        | python3 -c 'import json,sys; [print("   modelo:", m["id"], "->", m.get("root", "")) for m in json.load(sys.stdin)["data"]]' 2>/dev/null \
+        || echo "   (no es un servidor de modelos)"
+    echo "   Si es otro servidor de IA de la estación (por ejemplo un despliegue de Kubernetes), páralo"
+    echo "   o usa otro puerto:  VLLM_PORT=8005 bash $0"
+    exit 1
+fi
+
+# ¿Hay memoria libre suficiente? vLLM reserva GPU_MEM x memoria total y no arranca si no está libre.
+# La memoria es unificada: la usan también los otros servidores, contenedores y programas.
+read -r MEM_TOTAL_GB MEM_AVAIL_GB < <(awk '/MemTotal/ {t=$2} /MemAvailable/ {a=$2} END {printf "%d %d\n", t/1048576, a/1048576}' /proc/meminfo)
+MEM_NEEDED_GB=$(awk -v t="$MEM_TOTAL_GB" -v g="$GPU_MEM" 'BEGIN {printf "%d", t * g + 0.999}')
+if (( MEM_AVAIL_GB < MEM_NEEDED_GB )) && [[ "${FORCE:-0}" != "1" ]]; then
+    echo "❌ No hay memoria suficiente: vLLM necesita ~${MEM_NEEDED_GB} GB (GPU_MEM=$GPU_MEM de ${MEM_TOTAL_GB} GB) y hay ${MEM_AVAIL_GB} GB disponibles."
+    echo "   Qué la está usando:  free -h  ·  docker ps  ·  htop  (y servicios de Kubernetes, si los hay)"
+    echo "   Opciones: parar lo que no uses, o pedir menos memoria:  GPU_MEM=0.2 bash $0"
+    echo "   Si es caché de disco:  sudo sh -c 'sync; echo 3 > /proc/sys/vm/drop_caches'"
+    exit 1
+fi
 
 # ¿Hay ya demasiados servidores vLLM en la estación? (la memoria es compartida)
 OTHERS=$(docker ps --format '{{.Names}} {{.Ports}}' | grep -E '^vllm-' || true)
@@ -109,15 +132,26 @@ show_failure() {
 # ----------------------------------------------------------------------------
 echo "Esperando a que el servidor esté listo. Puedes ver el detalle con: docker logs -f $CONTAINER"
 for attempt in $(seq 1 90); do
-    if curl -sf "http://localhost:${PORT}/health" >/dev/null 2>&1; then
-        echo
-        echo "✅ Servidor listo en http://$(hostname -I | awk '{print $1}'):${PORT}/v1"
-        curl -s "http://localhost:${PORT}/v1/models" ${API_KEY:+-H "Authorization: Bearer $API_KEY"} | python3 -m json.tool
-        exit 0
-    fi
+    # Primero, que TU contenedor siga vivo (si se ha caído, lo que responda en el puerto no es tuyo)
     if [[ "$(docker inspect -f '{{.State.Running}}' "$CONTAINER" 2>/dev/null)" != "true" ]]; then
         show_failure "El contenedor se ha detenido."
         exit 1
+    fi
+    if curl -sf "http://localhost:${PORT}/health" >/dev/null 2>&1; then
+        MODELS_JSON=$(curl -s "http://localhost:${PORT}/v1/models" ${API_KEY:+-H "Authorization: Bearer $API_KEY"})
+        # ¿Sirve el modelo que hemos lanzado? (si no, responde otro servicio en el mismo puerto)
+        if ! grep -qF "\"$MODEL\"" <<< "$MODELS_JSON"; then
+            echo
+            echo "❌ En el puerto $PORT responde OTRO servidor, no el tuyo (sirve un modelo distinto de $MODEL):"
+            python3 -c 'import json,sys; [print("   modelo:", m["id"], "->", m.get("root", "")) for m in json.loads(sys.argv[1])["data"]]' "$MODELS_JSON" 2>/dev/null
+            echo "   Para el otro servicio o usa otro puerto:  VLLM_PORT=8005 bash $0"
+            docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
+            exit 1
+        fi
+        echo
+        echo "✅ Servidor listo en http://$(hostname -I | awk '{print $1}'):${PORT}/v1"
+        python3 -m json.tool <<< "$MODELS_JSON"
+        exit 0
     fi
     if (( attempt > 6 )) && docker logs "$CONTAINER" 2>&1 | grep -q "Application startup complete"; then
         echo
