@@ -203,7 +203,7 @@ MODEL=Qwen/Qwen2.5-3B-Instruct bash ~/edge_ai_training/soluciones/modulo2/start_
 TOOL_PARSER= MODEL=google/gemma-3-1b-it bash ~/edge_ai_training/soluciones/modulo2/start_vllm.sh
 ```
 
-> La cuantización al vuelo tarda algo más en arrancar: vLLM convierte los pesos a FP8 y compila el modelo de nuevo en cada arranque. Si aun así falla, prueba sin compilar: `ENFORCE_EAGER=1 QUANTIZATION=fp8 bash ~/edge_ai_training/soluciones/modulo2/start_vllm.sh` (arranca antes, pero genera algo más lento).
+> Con `QUANTIZATION`, el script arranca vLLM **sin compilar** el modelo (`--enforce-eager`): en esta versión, la compilación con cuantización al vuelo falla por un error conocido de PyTorch. Sin compilar se genera algo más despacio, así que para comparar velocidades **en igualdad de condiciones** lanza también la referencia sin compilar: `ENFORCE_EAGER=1 bash ~/edge_ai_training/soluciones/modulo2/start_vllm.sh`.
 
 Haz a todos los modelos **la misma pregunta difícil** (p. ej. un problema de lógica) y compara **velocidad vs. calidad**. Comparar resultados con tu compañero/a ayuda mucho.
 
